@@ -835,10 +835,18 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   return library.items.find(item=>item.id===selectedId)||null
  }
 
- function activeQuestion(){
+ 
+function activeQuestion(){
   const item=activeItem();
-  return item?item.question:QUESTION
- }
+
+  if(!item)return QUESTION;
+
+  const variants=ensureChallengeVariants(item);
+  const difficulty=getVaultDifficulty13();
+
+  return variants[difficulty]||variants.normal||item.question;
+}
+
 
   /* VAULT 1.3 — DIFFICULTY DATA */
 
@@ -900,6 +908,7 @@ panel.innerHTML=`
 
  select.addEventListener("change",()=>{
   setVaultDifficulty13(select.value);
+  renderChallenge();
   updateVaultDifficultyUI13()
  });
 
@@ -1073,6 +1082,16 @@ function createLibraryUI(){
     <img id="editorImagePreview" alt="Aperçu de l'image du défi">
    </div>
 
+  
+   <div class="vault-library-field">
+    <label id="editorVariantLabel"></label>
+    <select id="editorVariant">
+     <option value="easy">Facile</option>
+     <option value="normal" selected>Normal</option>
+     <option value="hard">Difficile</option>
+    </select>
+   </div>
+
    <div class="vault-library-field">
     <label id="editorQuestionFrLabel"></label>
     <textarea id="editorQuestionFr" maxlength="1000"></textarea>
@@ -1116,6 +1135,7 @@ function createLibraryUI(){
      <option value="3">Réponse 4</option>
     </select>
    </div>
+
    <div class="dev-row">
     <button class="dev-action" id="editorSave"></button>
     <button class="dev-action danger" id="libraryRestore"></button>
@@ -1132,6 +1152,10 @@ function createLibraryUI(){
    fillEditor();
    updateLibraryUI()
   };
+ document.getElementById("editorVariant").onchange=event=>{
+ selectedVariant=event.target.value;
+ fillEditor();
+};
 
   document.getElementById("libraryNew").onclick=createNewChallenge;
   document.getElementById("libraryActivate").onclick=activateChallenge;
@@ -1145,8 +1169,10 @@ function createLibraryUI(){
   updateLibraryUI()
  }
 
+
  function createNewChallenge(){
   const id="challenge_"+Date.now();
+
   const question={
    fr:{
     q:"Nouvelle question",
@@ -1172,10 +1198,16 @@ function createLibraryUI(){
    titleFr:"Nouveau défi",
    titleEn:"New challenge",
    image:"",
-   question
+   questions:{
+    easy:clone(question),
+    normal:clone(question),
+    hard:clone(question)
+   }
   });
 
   selectedId=id;
+  selectedVariant="normal";
+
   saveLibrary();
   fillEditor();
   updateLibraryUI();
@@ -1185,10 +1217,19 @@ function createLibraryUI(){
    text("Nouveau défi créé. Tu peux maintenant le modifier.","New challenge created. You can now edit it.")
  }
 
+ 
+ 
  function fillEditor(){
   const item=selectedItem();
   if(!item)return;
-  const q=item.question;
+
+  const variants=ensureChallengeVariants(item);
+  const selector=document.getElementById("editorVariant");
+
+  selectedVariant=selector.value||selectedVariant||"normal";
+  selector.value=selectedVariant;
+
+  const q=variants[selectedVariant];
 
   document.getElementById("editorName").value=item.name||"";
   document.getElementById("editorTitleFr").value=item.titleFr||item.name||"";
@@ -1202,14 +1243,14 @@ function createLibraryUI(){
   document.getElementById("editorRuleEn").value=q.en.rule;
 
   q.fr.sequence.forEach((value,index)=>{
-   document.getElementById("editorSeq"+index).value=value
+   document.getElementById("editorSeq"+index).value=value;
   });
 
   q.fr.answers.forEach((value,index)=>{
-   document.getElementById("editorAnswer"+index).value=value
+   document.getElementById("editorAnswer"+index).value=value;
   });
 
-  document.getElementById("editorCorrect").value=String(q.fr.correct)
+  document.getElementById("editorCorrect").value=String(q.fr.correct);
  }
 
  function readEditor(){
@@ -1248,16 +1289,25 @@ function createLibraryUI(){
   ];
 
   if(allFields.some(field=>!field)){
-   throw new Error(text("Tous les champs doivent être remplis.","All fields must be completed."))
+   throw new Error(text("Tous les champs doivent être remplis.","All fields must be completed."));
   }
 
   if(question.fr.correct<0||question.fr.correct>3){
-   throw new Error("Invalid answer.")
+   throw new Error("Invalid answer.");
   }
 
-  return {name,titleFr,titleEn,image,question}
+  return {
+   name,
+   titleFr,
+   titleEn,
+   image,
+   question,
+   variant:selectedVariant
+  };
  }
 
+
+ 
  function saveEditor(){
   const item=selectedItem();
   if(!item){
@@ -1267,16 +1317,18 @@ function createLibraryUI(){
 
   try{
    const data=readEditor();
+   const variants=ensureChallengeVariants(item);
+
    item.name=data.name;
    item.titleFr=data.titleFr;
    item.titleEn=data.titleEn;
    item.image=data.image;
-   item.question=data.question;
+   variants[data.variant]=data.question;
 
    saveLibrary();
    updateLibraryUI();
 
-   document.getElementById("editorStatus").textContent=text("Défi enregistré.","Challenge saved.");
+   document.getElementById("editorStatus").textContent=text("Variante enregistrée.","Variant saved.");
 
    if(library.activeId===item.id)renderChallenge()
   }catch(error){
@@ -1293,11 +1345,13 @@ function createLibraryUI(){
 
   try{
    const data=readEditor();
+   const variants=ensureChallengeVariants(item);
+
    item.name=data.name;
    item.titleFr=data.titleFr;
    item.titleEn=data.titleEn;
    item.image=data.image;
-   item.question=data.question;
+   variants[data.variant]=data.question;
    library.activeId=item.id;
 
    saveLibrary();
@@ -1312,6 +1366,7 @@ function createLibraryUI(){
    document.getElementById("editorStatus").textContent=error.message
   }
  }
+
 
  function deleteChallenge(){
   const item=selectedItem();
@@ -1371,7 +1426,8 @@ function createLibraryUI(){
   document.getElementById("editorSave").disabled=!selectedId
  }
 
- function updateLibraryLanguage(){
+ 
+function updateLibraryLanguage(){
   const labels={
    libraryHeading:["BIBLIOTHÈQUE DE DÉFIS","CHALLENGE LIBRARY"],
    librarySelectLabel:["CHOISIR UN DÉFI","SELECT A CHALLENGE"],
@@ -1383,6 +1439,7 @@ function createLibraryUI(){
    editorTitleFrLabel:["TITRE DU DÉFI — FRANÇAIS","CHALLENGE TITLE — FRENCH"],
    editorTitleEnLabel:["TITRE DU DÉFI — ANGLAIS","CHALLENGE TITLE — ENGLISH"],
    editorImageLabel:["IMAGE DU DÉFI","CHALLENGE IMAGE"],
+   editorVariantLabel:["VARIANTE DE DIFFICULTÉ À MODIFIER","DIFFICULTY VARIANT TO EDIT"],
    editorQuestionFrLabel:["QUESTION EN FRANÇAIS","QUESTION IN FRENCH"],
    editorQuestionEnLabel:["QUESTION EN ANGLAIS","QUESTION IN ENGLISH"],
    editorRuleFrLabel:["INDICE EN FRANÇAIS","HINT IN FRENCH"],
@@ -1399,6 +1456,13 @@ function createLibraryUI(){
    if(element)element.textContent=values[language==="fr"?0:1]
   });
 
+  const variant=document.getElementById("editorVariant");
+  if(variant){
+   variant.options[0].textContent=text("Facile","Easy");
+   variant.options[1].textContent=text("Normal","Normal");
+   variant.options[2].textContent=text("Difficile","Hard");
+  }
+
   const correct=document.getElementById("editorCorrect");
   if(correct){
    [...correct.options].forEach((option,index)=>{
@@ -1407,7 +1471,8 @@ function createLibraryUI(){
   }
 
   updateLibraryUI()
- }
+}
+
 
  // Affichage du défi actif : titre, image, puis question.
  renderChallenge=function(){
