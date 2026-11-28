@@ -464,7 +464,7 @@ function go(tab){
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-document.getElementById('submitAnswer').addEventListener('click',completeChallenge);
+document.getElementById('submitAnswer').addEventListener('click',()=>completeChallenge());
 
 document.getElementById('languageButton').addEventListener('click',()=>{
  language=language==='en'?'fr':'en';
