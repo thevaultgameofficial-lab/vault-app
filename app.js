@@ -942,7 +942,7 @@ function updateVaultDifficultyUI13(){
  });
 
  select.value=difficulty;
- select.disabled=state.completedDays.includes(todayKey());
+ select.disabled=false;
 
  reward.textContent=info[language]+" · "+info.xp+" XP";
 }
