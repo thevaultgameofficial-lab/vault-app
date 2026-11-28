@@ -121,3 +121,20 @@
     height:105px;
   }
 }
+
+/* VAULT — FEATURED ARTIFACT */
+
+.featured-artifact-image {
+  display:block;
+  width:190px;
+  height:190px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+
+@media(max-width:520px) {
+  .featured-artifact-image {
+    width:135px;
+    height:160px;
+  }
+}
