@@ -393,7 +393,7 @@ document.getElementById('featuredLock').textContent=has?'✓':'⌑';
 
 function renderChallenge(){
  const done=state.completedDays.includes(todayKey());
- const q=QUESTION[language];
+ const q=activeQuestion()[language];
  document.getElementById('questionText').textContent=q.q;
  document.getElementById('sequenceRule').textContent=q.rule;
  document.getElementById('answerPrompt').textContent=q.prompt;
