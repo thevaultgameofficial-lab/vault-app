@@ -423,7 +423,7 @@ function renderChallenge(){
 function completeChallenge(){
  if(state.completedDays.includes(todayKey())){showToast(t('alreadyDone'));return}
  if(selectedAnswer===null){showToast(t('choose'));return}
- if(selectedAnswer!==QUESTION[language].correct){
+ if(selectedAnswer!==activeQuestion()[language].correct){
   const f=document.getElementById('feedback');
   f.textContent=t('wrong');
   f.className='feedback error';
