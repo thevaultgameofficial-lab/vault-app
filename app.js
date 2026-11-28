@@ -846,7 +846,7 @@ function activeQuestion(){
 
   return variants[difficulty]||variants.normal||item.question;
 }
-
+window.activeQuestion = activeQuestion;
 
   /* VAULT 1.3 — DIFFICULTY DATA */
 
@@ -1494,7 +1494,7 @@ function updateLibraryLanguage(){
  // Affichage du défi actif : titre, image, puis question.
  renderChallenge=function(){
   const done=state.completedDays.includes(todayKey());
-const q=activeQuestion()[language];
+const q=window.activeQuestion()[language];
 createVaultDifficultyUI13();
 updateVaultDifficultyUI13();
 const item=activeItem();
