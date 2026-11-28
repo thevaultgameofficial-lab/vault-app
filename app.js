@@ -1514,6 +1514,7 @@ const item=activeItem();
 
  // Validation du défi actif.
  completeChallenge=function(){
+  console.log("TEST VALIDATION", selectedAnswer, activeQuestion()[language].correct);
   if(state.completedDays.includes(todayKey())){
    showToast(t("alreadyDone"));
    return
