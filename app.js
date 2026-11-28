@@ -351,20 +351,41 @@ function render(){
  renderChallenge();
 }
 
+
 function renderArtifacts(){
  const grid=document.getElementById('artifactGrid');
  grid.innerHTML='';
+
  ARTIFACTS.forEach(a=>{
   const unlocked=state.unlocked.includes(a.id);
   const card=document.createElement('article');
+
   card.className=`artifact-card panel rarity-card-${a.rarity.toLowerCase()} ${unlocked?'':'locked'}`;
-card.innerHTML=`<span class="unlock-tag">${unlocked?'✓':t('locked')}</span><div class="artifact-symbol">${unlocked?a.symbol:'?'}</div><span class="rarity rarity-${a.rarity.toLowerCase()}">${a.rarity}</span><h3>${unlocked?a.name[language]:'???'}</h3><p class="muted">${unlocked?a.desc[language]:`${t('unlockAt')} ${a.xp} XP`}</p>`;  grid.appendChild(card)
+
+  card.innerHTML=`
+   <span class="unlock-tag">${unlocked?'✓':t('locked')}</span>
+
+   ${
+    unlocked
+     ? `<img class="artifact-image" src="./images/${a.id}.png" alt="${a.name[language]}">`
+     : `<div class="artifact-symbol">?</div>
+        <span class="rarity rarity-${a.rarity.toLowerCase()}">${a.rarity}</span>`
+   }
+
+   <h3>${unlocked?a.name[language]:'???'}</h3>
+   <p class="muted">${unlocked?a.desc[language]:`${t('unlockAt')} ${a.xp} XP`}</p>
+  `;
+
+  grid.appendChild(card);
  });
+
  const featured=ARTIFACTS[5];
  const has=state.unlocked.includes(featured.id);
+
  document.getElementById('featuredName').textContent=has?featured.name[language]:'???';
- document.getElementById('featuredLock').textContent=has?'✓':'⌑'
+ document.getElementById('featuredLock').textContent=has?'✓':'⌑';
 }
+
 
 function renderChallenge(){
  const done=state.completedDays.includes(todayKey());
