@@ -380,10 +380,14 @@ function renderArtifacts(){
  });
 
  const featured=ARTIFACTS[5];
- const has=state.unlocked.includes(featured.id);
+const has=state.unlocked.includes(featured.id);
 
- document.getElementById('featuredName').textContent=has?featured.name[language]:'???';
- document.getElementById('featuredLock').textContent=has?'✓':'⌑';
+const featuredImage=document.getElementById('featuredImage');
+
+featuredImage.src=`./images/${featured.id}${has?'2':'3'}.png`;
+featuredImage.alt=has?featured.name[language]:'Locked artifact';
+
+document.getElementById('featuredLock').textContent=has?'✓':'⌑';
 }
 
 
