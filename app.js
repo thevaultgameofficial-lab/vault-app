@@ -1217,7 +1217,24 @@ function createLibraryUI(){
    text("Nouveau défi créé. Tu peux maintenant le modifier.","New challenge created. You can now edit it.")
  }
 
- 
+ function ensureChallengeVariants(item){
+  if(!item.questions){
+   const original=clone(item.question);
+   item.questions={
+    easy:clone(original),
+    normal:clone(original),
+    hard:clone(original)
+   };
+  }
+
+  ["easy","normal","hard"].forEach(variant=>{
+   if(!item.questions[variant]){
+    item.questions[variant]=clone(item.questions.normal||item.question);
+   }
+  });
+
+  return item.questions;
+}
  
  function fillEditor(){
   const item=selectedItem();
