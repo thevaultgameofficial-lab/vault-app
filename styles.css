@@ -95,3 +95,29 @@
  background:radial-gradient(circle,#71372c,#321d1b);
  color:#ffd0a0;
 }
+
+
+/* VAULT — ARTIFACT IMAGES */
+
+.artifact-image {
+  display:block;
+  width:100%;
+  height:115px;
+  object-fit:contain;
+  object-position:center;
+  margin:0 auto 12px;
+}
+
+.artifact-card {
+  min-height:190px;
+}
+
+.artifact-card h3 {
+  margin-top:0;
+}
+
+@media(max-width:520px) {
+  .artifact-image {
+    height:105px;
+  }
+}
