@@ -1493,9 +1493,10 @@ function updateLibraryLanguage(){
 
  // Affichage du défi actif : titre, image, puis question.
  renderChallenge=function(){
-  const done=state.completedDays.includes(todayKey());
-const q=window.activeQuestion()[language];
+ const done=state.completedDays.includes(todayKey());
 createVaultDifficultyUI13();
+updateVaultDifficultyUI13();
+const q=window.activeQuestion()[language];
 updateVaultDifficultyUI13();
 const item=activeItem();
 
