@@ -276,7 +276,7 @@ const QUESTION = {
 
 const STORAGE_KEY='vault_mvp_01';
 let state=loadState();
-let language=state.language||'en';
+let language=state.language||'fr';
 let selectedAnswer=null;
 let toastTimer;
 
@@ -285,7 +285,7 @@ function freshState(){
   xp:0,
   completedDays:[],
   unlocked:['coin'],
-  language:'en',
+  language:'fr',
   profileName:'Archiviste',
   avatar:'🗝️'
  };
