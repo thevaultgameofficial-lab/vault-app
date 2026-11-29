@@ -845,7 +845,6 @@ function activeQuestion(){
 }
 
  window.activeQuestion = ()=>activeQuestion();
- render();
 
   /* VAULT 1.3 — DIFFICULTY DATA */
 const VAULT_DIFFICULTIES_13={
@@ -853,6 +852,7 @@ const VAULT_DIFFICULTIES_13={
  normal:{xp:50,fr:"Normal",en:"Normal"},
  hard:{xp:100,fr:"Difficile",en:"Hard"}
 };
+  render();
 
 function vaultDifficultyKey13(){
  return todayKey()+"_"+(activeItem()?.id||"original")
