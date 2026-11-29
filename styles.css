@@ -738,147 +738,165 @@ body.portal-transition::after {
 }
 
 
+
 /* =========================================
-   VAULT — THE LIVING VAULT DOOR 3.0
+   VAULT — VERTICAL ARMORED SAFE 3.1
 ========================================= */
 
-/* Corps du coffre */
+/* Positionnement */
+.vault-art {
+  perspective: 1000px;
+}
+
+/* Corps rectangulaire blindé */
 .vault-door {
-  background:
-    radial-gradient(circle at 30% 25%, #62543b 0%, #343027 22%, #1c1a17 58%, #101114 100%);
-  border: 3px solid #d8bb7a;
-  box-shadow:
-    0 0 25px #d8bb7a35,
-    0 0 80px #a77be820,
-    inset 0 0 0 5px #171511,
-    inset 0 0 0 8px #8e754755,
-    inset 0 0 40px #d8bb7a25;
+  width: 180px;
+  height: 245px;
+  border-radius: 12px;
+  position: relative;
   transform-style: preserve-3d;
+
+  background:
+    linear-gradient(135deg,#514535 0%,#29251e 18%,#171719 50%,#343027 85%,#171719 100%);
+
+  border: 3px solid #d8bb7a;
+
+  box-shadow:
+    0 0 25px #d8bb7a30,
+    0 0 70px #a77be820,
+    inset 0 0 0 5px #171511,
+    inset 0 0 0 9px #8e754755,
+    inset 0 0 35px #d8bb7a20;
+
+  animation: vaultFloat 5s ease-in-out infinite,
+             vaultMetalGlow 4s ease-in-out infinite alternate;
+
   transition:
-    transform .35s ease,
+    transform .4s cubic-bezier(.2,.8,.2,1),
     box-shadow .4s ease;
 }
 
-/* Reliefs concentriques */
+/* Cadre extérieur renforcé */
 .vault-door::before {
-  inset: 14px;
-  border: 2px solid #d8bb7a55;
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 7px;
+  border: 2px solid #d8bb7a77;
   box-shadow:
-    inset 0 0 15px #d8bb7a15,
-    0 0 10px #d8bb7a10;
+    inset 0 0 15px #d8bb7a12,
+    0 0 12px #d8bb7a12;
 }
 
+/* Plaque de porte */
 .vault-door::after {
-  inset: 29px;
+  content: "";
+  position: absolute;
+  inset: 23px;
+  border-radius: 5px;
   border: 1px solid #f0dca955;
   background:
-    radial-gradient(circle, transparent 55%, #d8bb7a08 100%);
+    linear-gradient(145deg,#ffffff06,transparent 35%,#d8bb7a08);
 }
 
-/* Mécanisme central */
+/* Poignée circulaire */
 .vault-ring {
   position: relative;
-  display: grid;
-  place-items: center;
+  z-index: 2;
+  width: 76px;
+  height: 76px;
   border: 4px solid #d8bb7a;
+  border-radius: 50%;
   background:
-    radial-gradient(circle, #423723 0%, #201c16 65%, #111 100%);
+    radial-gradient(circle,#493a25,#211c16 70%);
   box-shadow:
-    0 0 15px #d8bb7a35,
+    0 0 20px #d8bb7a45,
     inset 0 0 15px #d8bb7a30;
 }
 
-/* Branches de la roue */
+/* Branches de la poignée */
 .vault-ring::before {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 110%;
-  background: linear-gradient(90deg, #8e7547, #f0dca9, #8e7547);
-  border-radius: 6px;
-  box-shadow: 0 0 10px #d8bb7a35;
+  width: 8px;
+  height: 105%;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
 }
 
 .vault-ring::after {
   content: "";
   position: absolute;
-  width: 110%;
-  height: 9px;
-  background: linear-gradient(180deg, #8e7547, #f0dca9, #8e7547);
-  border-radius: 6px;
-  box-shadow: 0 0 10px #d8bb7a35;
+  width: 105%;
+  height: 8px;
+  border-radius: 5px;
+  background: linear-gradient(180deg,#8e7547,#f0dca9,#8e7547);
 }
 
-/* Centre du mécanisme */
+/* Centre */
 .vault-core {
-  z-index: 2;
+  z-index: 3;
   font-size: 0;
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid #f0dca9;
-  background: radial-gradient(circle, #e2c47e, #8e7547 60%, #302516);
+  background: radial-gradient(circle,#e2c47e,#8e7547,#302516);
   box-shadow:
     0 0 15px #d8bb7a88,
     inset 0 0 5px #fff5d5;
 }
 
-/* Boulons décoratifs */
+/* Boulon supérieur */
 .vault-door i {
+  top: 16px;
   width: 12px;
   height: 12px;
   border: 2px solid #f0dca9;
-  background: radial-gradient(circle, #e8d29a, #8e7547);
+  background: radial-gradient(circle,#e8d29a,#8e7547);
   box-shadow:
     0 0 10px #d8bb7a55,
     0 0 0 4px #27221a;
 }
 
+/* Lueur */
+@keyframes vaultMetalGlow {
+  from { filter: brightness(.92); }
+  to { filter: brightness(1.12); }
+}
+
 /* Réaction au survol */
 @media (hover: hover) {
   .vault-art:hover .vault-door {
-    transform: rotateY(-12deg) rotateX(8deg) scale(1.04);
+    transform: rotateY(-10deg) rotateX(5deg) scale(1.04);
     box-shadow:
-      0 0 35px #d8bb7a55,
-      0 0 100px #a77be835,
+      0 0 40px #d8bb7a55,
+      0 0 90px #a77be835,
       inset 0 0 0 5px #171511,
-      inset 0 0 0 8px #8e754755,
-      inset 0 0 50px #d8bb7a35;
+      inset 0 0 0 9px #8e754755,
+      inset 0 0 45px #d8bb7a35;
   }
 
   .vault-art:hover .vault-ring {
     box-shadow:
-      0 0 25px #d8bb7a88,
+      0 0 30px #d8bb7a99,
       inset 0 0 20px #d8bb7a55;
   }
 }
 
-/* Respiration lumineuse */
-.vault-door {
-  animation: vaultFloat 5s ease-in-out infinite,
-             vaultMetalGlow 4s ease-in-out infinite alternate;
-}
-
-@keyframes vaultMetalGlow {
-  from {
-    filter: brightness(.95);
-  }
-  to {
-    filter: brightness(1.12);
-  }
-}
-
-/* Adaptation tactile */
-@media (hover: none) {
+/* Mobile */
+@media(max-width:520px) {
   .vault-door {
-    transform: none !important;
+    width: 165px;
+    height: 225px;
   }
 }
 
-/* Accessibilité */
-@media (prefers-reduced-motion: reduce) {
+/* Réduction des animations */
+@media(prefers-reduced-motion:reduce) {
   .vault-door,
   .vault-ring {
     animation: none !important;
+    transition: none !important;
   }
 }
