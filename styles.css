@@ -1027,3 +1027,12 @@ body.portal-transition::after {
     filter: brightness(1.15);
   }
 }
+
+.vault-ring {
+  overflow: hidden;
+}
+
+.vault-ring::before,
+.vault-ring::after {
+  z-index: 2;
+}
