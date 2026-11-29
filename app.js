@@ -1157,9 +1157,19 @@ function difficultyEditorFields13(){
    margin:18px 0;
    background:#171321;
   ">
-   <h3 style="margin-top:0">
-    ${level.label} · ${level.xp} XP
-   </h3>
+  <h3 style="margin-top:0">
+ ${level.label} · ${level.xp} XP
+</h3>
+
+<div class="vault-library-field">
+ <label>Titre du défi en français</label>
+ <input id="editorTitleFr_${level.key}" maxlength="60">
+</div>
+
+<div class="vault-library-field">
+ <label>Challenge title in English</label>
+ <input id="editorTitleEn_${level.key}" maxlength="60">
+</div>
 
    <div class="vault-library-field">
     <label>Question en français</label>
@@ -1332,6 +1342,8 @@ function createLibraryUI(){
    // Masquer l'ancien éditeur à variante unique
   [
    "editorVariant",
+   "editorTitleFr",
+   "editorTitleEn",
    "editorQuestionFr",
    "editorQuestionEn",
    "editorRuleFr",
@@ -1459,6 +1471,11 @@ function fillEditor(){
 
  ["easy","normal","hard"].forEach(key=>{
   const q=variants[key];
+    document.getElementById("editorTitleFr_"+key).value=
+   item.titles?.[key]?.fr||item.titleFr||item.name||"";
+
+  document.getElementById("editorTitleEn_"+key).value=
+   item.titles?.[key]?.en||item.titleEn||item.name||"";
 
   document.getElementById("editorQuestionFr_"+key).value=q.fr.q||"";
   document.getElementById("editorQuestionEn_"+key).value=q.en.q||"";
@@ -1533,6 +1550,20 @@ function readEditor(){
    throw new Error("Invalid answer.");
   }
 
+  if(!window.vaultEditorTitles13){
+ window.vaultEditorTitles13={};
+}
+
+window.vaultEditorTitles13[key]={
+ fr:value("editorTitleFr_"+key),
+ en:value("editorTitleEn_"+key)
+};
+
+if(!window.vaultEditorTitles13[key].fr||
+   !window.vaultEditorTitles13[key].en){
+ throw new Error("Tous les titres doivent être remplis.");
+}
+  
   questions[key]=question;
  });
 
@@ -1545,7 +1576,8 @@ function readEditor(){
   titleFr,
   titleEn,
   image,
-  questions
+  questions,
+  titles:window.vaultEditorTitles13
  };
 }
 
@@ -1566,6 +1598,10 @@ function saveEditor(){
   item.titleFr=data.titleFr;
   item.titleEn=data.titleEn;
   item.image=data.image;
+  item.titles=data.titles;
+
+item.titleFr=data.titles.normal.fr;
+item.titleEn=data.titles.normal.en;
 
   ["easy","normal","hard"].forEach(key=>{
    variants[key]=data.questions[key];
