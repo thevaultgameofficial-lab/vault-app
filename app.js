@@ -4241,3 +4241,280 @@ render();
  });
 
 })();
+
+
+/* =========================================
+   VAULT — PUBLIC LEADERBOARD 1.0
+========================================= */
+
+(function () {
+  const SUPABASE_URL = "https://fohjpeurnbssdhvvcxhz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_NvhBiJItkvyGzUpRHtrVmg_7-gIihPu";
+
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+  script.onload = initLeaderboard;
+  script.onerror = () => console.error("VAULT: Supabase indisponible");
+
+  document.head.appendChild(script);
+
+  async function initLeaderboard() {
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const { data: authData, error: authError } =
+      await client.auth.getSession();
+
+    if (authError) {
+      console.error("VAULT Auth:", authError);
+      return;
+    }
+
+    let user = authData.session?.user;
+
+    if (!user) {
+      const { data, error } = await client.auth.signInAnonymously();
+
+      if (error) {
+        console.error("VAULT Anonymous Auth:", error);
+        return;
+      }
+
+      user = data.user;
+    }
+
+    if (!user) return;
+
+    window.VAULT_LEADERBOARD = {
+      client,
+      userId: user.id,
+      refresh: refreshLeaderboard,
+      publish: publishStats
+    };
+
+    createLeaderboardUI();
+    await publishStats();
+    await refreshLeaderboard();
+  }
+
+  function getDeviceName() {
+    const ua = navigator.userAgent;
+
+    if (/Android|iPhone|iPad|Mobile/i.test(ua)) {
+      return "Mobile";
+    }
+
+    if (/CrOS/i.test(ua)) {
+      return "Chromebook";
+    }
+
+    return "Desktop";
+  }
+
+  function getNickname() {
+    let nickname = localStorage.getItem("vault_leaderboard_nickname");
+
+    if (!nickname) {
+      nickname = prompt(
+        "Choisis ton pseudo public VAULT :",
+        state.profileName || "Archiviste"
+      );
+
+      nickname = (nickname || "Archiviste").trim().slice(0, 24);
+
+      localStorage.setItem("vault_leaderboard_nickname", nickname);
+    }
+
+    return nickname;
+  }
+
+  function getArchivistRank() {
+    const score =
+      (state.xp || 0) +
+      (state.completedDays?.length || 0) * 10 +
+      (state.unlocked?.length || 0) * 25 +
+      (state.achievements?.length || 0) * 50;
+
+    const ranks = [
+      [2500, "Mythique"],
+      [1500, "Légende"],
+      [900, "Maître"],
+      [500, "Gardien"],
+      [250, "Collectionneur"],
+      [100, "Explorateur"],
+      [0, "Novice"]
+    ];
+
+    return ranks.find(rank => score >= rank[0])[1];
+  }
+
+  async function publishStats() {
+    if (!window.VAULT_LEADERBOARD) return;
+
+    const { client, userId } = window.VAULT_LEADERBOARD;
+
+    const entry = {
+      player_id: userId,
+      nickname: getNickname(),
+      device: getDeviceName(),
+      xp: state.xp || 0,
+      artifacts: state.unlocked?.length || 0,
+      challenges: state.completedDays?.length || 0,
+      achievements: state.achievements?.length || 0,
+      archivist_rank: getArchivistRank(),
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await client
+      .from("vault_leaderboard")
+      .upsert(entry, { onConflict: "player_id" });
+
+    if (error) {
+      console.error("VAULT Publish:", error);
+    }
+  }
+
+  function createLeaderboardUI() {
+    if (document.getElementById("leaderboardView")) return;
+
+    const profile = document.getElementById("profileView");
+    if (!profile) return;
+
+    const view = document.createElement("section");
+    view.id = "leaderboardView";
+    view.className = "view";
+
+    view.innerHTML = `
+      <div style="padding:24px 16px 110px">
+        <p style="color:#d8bb7a;letter-spacing:3px;font-size:11px">
+          VAULT NETWORK
+        </p>
+
+        <h2 style="font-family:'Playfair Display';font-size:30px">
+          Classement
+        </h2>
+
+        <p style="color:#96969c;font-size:13px">
+          Compare ton héritage avec les autres archivistes.
+        </p>
+
+        <div id="vaultLeaderboardStatus"
+          style="margin:20px 0;color:#96969c;font-size:13px">
+          Connexion au réseau...
+        </div>
+
+        <div id="vaultLeaderboardList"></div>
+
+        <button id="vaultLeaderboardRefresh"
+          style="margin-top:20px;padding:12px 18px;border:1px solid #d8bb7a55;
+          border-radius:12px;background:#1b1d23;color:#f0dca9">
+          Actualiser le classement
+        </button>
+      </div>
+    `;
+
+    profile.parentElement.appendChild(view);
+
+    const nav = document.querySelector(".bottom-nav");
+
+    if (nav && !nav.querySelector('[data-tab="leaderboard"]')) {
+      const button = document.createElement("button");
+      button.className = "nav-item";
+      button.dataset.tab = "leaderboard";
+      button.innerHTML = "<span>🏆</span><small>Classement</small>";
+      button.addEventListener("click", () => go("leaderboard"));
+      nav.appendChild(button);
+      nav.style.gridTemplateColumns = "repeat(5, 1fr)";
+    }
+
+    document.getElementById("vaultLeaderboardRefresh")
+      .addEventListener("click", async () => {
+        await publishStats();
+        await refreshLeaderboard();
+      });
+  }
+
+  async function refreshLeaderboard() {
+    if (!window.VAULT_LEADERBOARD) return;
+
+    const { client, userId } = window.VAULT_LEADERBOARD;
+
+    const status = document.getElementById("vaultLeaderboardStatus");
+    const list = document.getElementById("vaultLeaderboardList");
+
+    if (!status || !list) return;
+
+    status.textContent = "Chargement des archivistes...";
+
+    const { data, error } = await client
+      .from("vault_leaderboard")
+      .select("*")
+      .order("xp", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      status.textContent = "Impossible de charger le classement.";
+      console.error("VAULT Ranking:", error);
+      return;
+    }
+
+    status.textContent = data.length + " archiviste(s) dans le classement.";
+
+    if (!data.length) {
+      list.innerHTML = "<p>Aucun archiviste pour le moment.</p>";
+      return;
+    }
+
+    list.innerHTML = data.map((player, index) => {
+      const isMe = player.player_id === userId;
+
+      return `
+        <div style="
+          display:flex;
+          align-items:center;
+          gap:12px;
+          padding:15px;
+          margin:9px 0;
+          border:1px solid ${isMe ? "#d8bb7a88" : "#292b32"};
+          border-radius:14px;
+          background:${isMe ? "#292419" : "#15171c"};
+        ">
+          <strong style="color:#d8bb7a;min-width:24px">
+            #${index + 1}
+          </strong>
+
+          <div style="flex:1;min-width:0">
+            <strong>${escapeHTML(player.nickname)}</strong>
+            <div style="font-size:11px;color:#96969c;margin-top:4px">
+              ${escapeHTML(player.device)} · ${escapeHTML(player.archivist_rank)}
+              ${isMe ? " · Vous" : ""}
+            </div>
+            <div style="font-size:11px;color:#96969c;margin-top:5px">
+              ${player.artifacts} artefacts ·
+              ${player.challenges} défis ·
+              ${player.achievements} succès
+            </div>
+          </div>
+
+          <strong style="color:#f0dca9;white-space:nowrap">
+            ${Number(player.xp).toLocaleString("fr-FR")} XP
+          </strong>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+})();
