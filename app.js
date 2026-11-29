@@ -846,16 +846,15 @@ function activeQuestion(){
 
   return variants[difficulty]||variants.normal||item.question;
 }
-window.activeQuestion = activeQuestion;
+
+ window.activeQuestion = ()=>activeQuestion();
 
   /* VAULT 1.3 — DIFFICULTY DATA */
-
 const VAULT_DIFFICULTIES_13={
  easy:{xp:25,fr:"Facile",en:"Easy"},
  normal:{xp:50,fr:"Normal",en:"Normal"},
  hard:{xp:100,fr:"Difficile",en:"Hard"}
 };
- window.activeQuestion = activeQuestion;
 
 function vaultDifficultyKey13(){
  return todayKey()+"_"+(activeItem()?.id||"original")
@@ -1609,7 +1608,7 @@ const item=activeItem();
    return
   }
 
-  if(selectedAnswer!==activeQuestion()[language].correct){
+  if(selectedAnswer!==window.activeQuestion()[language].correct){
    const feedback=document.getElementById("feedback");
    feedback.textContent=t("wrong");
    feedback.className="feedback error";
