@@ -54,46 +54,45 @@
       </section>
 
       
-<!-- MENU DES ACTIVITÉS -->
-<section class="view" id="challengeView">
-  <div class="page-intro">
-    <p class="eyebrow">VAULT ACTIVITIES</p>
-    <h1>Les épreuves</h1>
-    <p class="muted">Choisissez votre prochaine expérience.</p>
-  </div>
 
-  <div class="challenge-mode-grid">
+<div class="vault-game-selection">
 
-    <article class="challenge-mode-card panel">
-      <div class="challenge-mode-icon">⌘</div>
-      <p class="eyebrow">ÉPREUVE QUOTIDIENNE</p>
-      <h2>L'énigme du jour</h2>
-      <p class="muted">
-        Une énigme unique. Trois difficultés.
-        Une seule validation par jour.
+  <button class="vault-game-card vault-riddle-card" data-go="dailyChallenge">
+    <div class="vault-game-image riddle-image">
+      <span class="vault-game-symbol">✧</span>
+      <span class="vault-game-tag">ÉPREUVE QUOTIDIENNE</span>
+    </div>
+
+    <div class="vault-game-info">
+      <span class="vault-game-number">01 · L'ÉNIGME</span>
+      <h3>Le Savoir oublié</h3>
+      <p>
+        Décryptez les mystères, trouvez la bonne réponse
+        et prouvez votre perspicacité.
       </p>
-      <div class="challenge-mode-reward">25 · 50 · 100 XP</div>
-      <button class="primary-button full-width" data-go="dailyChallenge">
-        Accéder à l'énigme ↗
-      </button>
-    </article>
+      <span class="vault-game-action">ENTRER DANS L'ÉPREUVE <span>→</span></span>
+    </div>
+  </button>
 
-    <article class="challenge-mode-card panel">
-      <div class="challenge-mode-icon">▦</div>
-      <p class="eyebrow">JEU DE LOGIQUE</p>
-      <h2>Sudoku VAULT</h2>
-      <p class="muted">
-        Résolvez des grilles, améliorez vos performances
-        et accumulez des XP.
+  <button class="vault-game-card vault-sudoku-card" data-go="sudoku">
+    <div class="vault-game-image sudoku-image">
+      <span class="vault-game-symbol">⌘</span>
+      <span class="vault-game-tag">LOGIQUE & RÉFLEXION</span>
+    </div>
+
+    <div class="vault-game-info">
+      <span class="vault-game-number">02 · LE DÉFI</span>
+      <h3>Sudoku VAULT</h3>
+      <p>
+        Résolvez les grilles anciennes, maîtrisez les chiffres
+        et remportez des récompenses.
       </p>
-      <div class="challenge-mode-reward">Parties illimitées</div>
-      <button class="primary-button full-width" data-go="sudoku">
-        Jouer au Sudoku ↗
-      </button>
-    </article>
+      <span class="vault-game-action">OUVRIR LE SUDOKU <span>→</span></span>
+    </div>
+  </button>
 
-  </div>
-</section>
+</div>
+
 
 <!-- ÉCRAN DE L'ÉNIGME QUOTIDIENNE -->
 <section class="view" id="dailyChallengeView">
