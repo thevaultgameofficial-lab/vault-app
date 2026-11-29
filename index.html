@@ -53,23 +53,112 @@
         <div class="artifact-grid" id="artifactGrid"></div>
       </section>
 
-      <section class="view" id="challengeView">
-        <div class="page-intro"><p class="eyebrow" data-i18n="dailyTrial">DAILY TRIAL</p><h1 data-i18n="challengeTitle">The daily challenge</h1><p class="muted" data-i18n="challengeText">Solve the puzzle to earn XP. One completed challenge per day.</p></div>
-        <article class="challenge-card panel">
-          <div class="challenge-top"><span class="challenge-type" data-i18n="logicTrial">LOGIC TRIAL</span><span class="xp-reward">+50 XP</span></div>
-          <div class="puzzle-symbol">⌘</div>
-          <p class="eyebrow" data-i18n="yourQuestion">YOUR QUESTION</p>
-          <h2 id="questionText">Which number comes next?</h2>
-          <p class="sequence-rule" id="sequenceRule">The sequence increases by the same amount each time.</p>
-          <div class="number-sequence" id="numberSequence" aria-label="18, 21, 24, 27, question mark"><span>18</span><i>→</i><span>21</span><i>→</i><span>24</span><i>→</i><span>27</span><i>→</i><strong>?</strong></div>
-          <p class="answer-prompt" id="answerPrompt">Choose the next number.</p>
-          <div class="answer-grid" id="answerGrid"></div>
-          <p class="feedback" id="feedback" aria-live="polite"></p>
-          <button class="primary-button full-width" id="submitAnswer" data-i18n="checkAnswer">Check answer</button>
-          <p class="small muted challenge-foot" id="challengeFoot"></p>
-        </article>
-        <p class="small muted centered" data-i18n="fairPlay">Fair play: the answer and reward are fixed. No paid chance mechanics.</p>
-      </section>
+      
+<!-- MENU DES ACTIVITÉS -->
+<section class="view" id="challengeView">
+  <div class="page-intro">
+    <p class="eyebrow">VAULT ACTIVITIES</p>
+    <h1>Les épreuves</h1>
+    <p class="muted">Choisissez votre prochaine expérience.</p>
+  </div>
+
+  <div class="challenge-mode-grid">
+
+    <article class="challenge-mode-card panel">
+      <div class="challenge-mode-icon">⌘</div>
+      <p class="eyebrow">ÉPREUVE QUOTIDIENNE</p>
+      <h2>L'énigme du jour</h2>
+      <p class="muted">
+        Une énigme unique. Trois difficultés.
+        Une seule validation par jour.
+      </p>
+      <div class="challenge-mode-reward">25 · 50 · 100 XP</div>
+      <button class="primary-button full-width" data-go="dailyChallenge">
+        Accéder à l'énigme ↗
+      </button>
+    </article>
+
+    <article class="challenge-mode-card panel">
+      <div class="challenge-mode-icon">▦</div>
+      <p class="eyebrow">JEU DE LOGIQUE</p>
+      <h2>Sudoku VAULT</h2>
+      <p class="muted">
+        Résolvez des grilles, améliorez vos performances
+        et accumulez des XP.
+      </p>
+      <div class="challenge-mode-reward">Parties illimitées</div>
+      <button class="primary-button full-width" data-go="sudoku">
+        Jouer au Sudoku ↗
+      </button>
+    </article>
+
+  </div>
+</section>
+
+<!-- ÉCRAN DE L'ÉNIGME QUOTIDIENNE -->
+<section class="view" id="dailyChallengeView">
+  <div class="page-intro">
+    <button class="text-button" data-go="challenge">← Retour aux épreuves</button>
+    <p class="eyebrow">ÉPREUVE QUOTIDIENNE</p>
+    <h1>Énigme du jour</h1>
+    <p class="muted">Une seule validation quotidienne.</p>
+  </div>
+
+  <article class="challenge-card panel">
+    <div class="challenge-top">
+      <span class="challenge-type" data-i18n="logicTrial">LOGIC TRIAL</span>
+      <span class="xp-reward">25 · 50 · 100 XP</span>
+    </div>
+
+    <div class="puzzle-symbol">⌘</div>
+    <p class="eyebrow" data-i18n="yourQuestion">YOUR QUESTION</p>
+
+    <h2 id="questionText">Which number comes next?</h2>
+    <p class="sequence-rule" id="sequenceRule"></p>
+
+    <div class="number-sequence" id="numberSequence"></div>
+
+    <p class="answer-prompt" id="answerPrompt"></p>
+    <div class="answer-grid" id="answerGrid"></div>
+
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+
+    <button class="primary-button full-width" id="submitAnswer" data-i18n="checkAnswer">
+      Check answer
+    </button>
+
+    <p class="small muted challenge-foot" id="challengeFoot"></p>
+  </article>
+  <p class="small muted centered" data-i18n="fairPlay">
+    Fair play: the answer and reward are fixed.
+  </p>
+</section>
+
+<!-- ÉCRAN DU SUDOKU -->
+<section class="view" id="sudokuView">
+  <div class="page-intro">
+    <button class="text-button" data-go="challenge">← Retour aux épreuves</button>
+    <p class="eyebrow">VAULT · LOGIC GAME</p>
+    <h1>Sudoku</h1>
+    <p class="muted">
+      Chaque grille résolue vous rapporte de l'expérience.
+    </p>
+  </div>
+
+  <article class="panel sudoku-card">
+    <div class="challenge-top">
+      <span class="challenge-type">SUDOKU VAULT</span>
+      <span class="xp-reward" id="sudokuReward">XP À GAGNER</span>
+    </div>
+
+    <div id="sudokuContent">
+      <p class="muted centered">
+        Votre espace Sudoku sera bientôt disponible.
+      </p>
+    </div>
+  </article>
+</section>
+
 
       <section class="view" id="profileView">
         <div class="page-intro"><p class="eyebrow" data-i18n="identity">IDENTITY</p><h1 data-i18n="yourProfile">Your profile</h1><p class="muted" data-i18n="profileText">Your progress is saved on this device.</p></div>
