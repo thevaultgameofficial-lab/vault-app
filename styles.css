@@ -1179,3 +1179,268 @@ body.portal-transition::after {
   .vs-notes { font-size:6px; }
   .vs-bottom { align-items:flex-start;flex-direction:column; }
 }
+
+
+/* =========================================
+   VAULT SUDOKU — STRUCTURE & GRID FIX
+========================================= */
+
+#sudokuView {
+  position: relative;
+  isolation: isolate;
+}
+
+#sudokuView::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 20%, #8d55d522, transparent 35%),
+    radial-gradient(circle at 85% 65%, #7541b522, transparent 40%),
+    radial-gradient(ellipse at center, #21152e55, transparent 75%);
+}
+
+#sudokuView .sudoku-card {
+  padding: 18px;
+  overflow: hidden;
+  border-color: #a7834e66;
+  background: linear-gradient(145deg, #21182c, #111019);
+  box-shadow: 0 15px 45px #0007, 0 0 25px #8757bd12;
+}
+
+.vs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 18px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.vs-main {
+  min-width: 0;
+}
+
+.vs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #d9c5ed;
+  font: 10px 'Cinzel', serif;
+  margin-bottom: 12px;
+}
+
+.vs-difficulties {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 15px;
+}
+
+.vs-difficulties button,
+.vs-tools button,
+.vs-numbers button {
+  cursor: pointer;
+  color: #e8d9f3;
+  background: #251b32;
+  border: 1px solid #9874bd66;
+  border-radius: 8px;
+  padding: 10px;
+  font: 600 10px 'Cinzel', serif;
+  transition: .2s ease;
+}
+
+.vs-difficulties button.active,
+.vs-difficulties button:hover,
+.vs-tools button:hover,
+.vs-numbers button:hover {
+  border-color: #e2c17c;
+  background: #72502d44;
+  color: #f5dfa8;
+  box-shadow: 0 0 12px #d8bb7a22;
+}
+
+.vs-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid #d5b66e;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0e0b15;
+  box-shadow: 0 0 25px #9b6bd522;
+}
+
+.vs-cell {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #9a7db044;
+  border-bottom: 1px solid #9a7db044;
+  border-radius: 0;
+  background: #21182d;
+  color: #f0dfb8;
+  font: 600 clamp(12px, 3vw, 21px) 'Cinzel', serif;
+  cursor: pointer;
+}
+
+.vs-cell:nth-child(3n) {
+  border-right: 2px solid #c5a366;
+}
+
+.vs-cell:nth-child(9n) {
+  border-right: 0;
+}
+
+.vs-cell:nth-child(n+19):nth-child(-n+27),
+.vs-cell:nth-child(n+46):nth-child(-n+54) {
+  border-bottom: 2px solid #c5a366;
+}
+
+.vs-cell:nth-child(n+73) {
+  border-bottom: 0;
+}
+
+.vs-cell.selected {
+  background: #7952a366;
+  box-shadow: inset 0 0 0 2px #c4a0f0;
+}
+
+.vs-cell.related {
+  background: #73529b44;
+}
+
+.vs-cell.same-number {
+  background: #a17bcb55;
+  color: #fff0bd;
+}
+
+.vs-cell.given {
+  color: #e8d3a2;
+}
+
+.vs-cell.error {
+  color: #ff928d;
+  background: #a52c3b33;
+}
+
+.vs-numbers {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 13px;
+}
+
+.vs-numbers button {
+  min-width: 0;
+  padding: 9px 2px;
+  font-size: 13px;
+}
+
+.vs-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.vs-tools button {
+  min-width: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+}
+
+.vs-stat {
+  padding: 13px;
+  border: 1px solid #a7834e66;
+  border-radius: 10px;
+  background: #21182dcc;
+}
+
+.vs-stat b {
+  display: block;
+  color: #f0d9a1;
+  font: 700 20px 'Cinzel', serif;
+}
+
+.vs-stat small {
+  color: #a99bb8;
+  font-size: 9px;
+}
+
+.vs-side-reward {
+  border: 1px solid #d5b66e88;
+  background: linear-gradient(145deg, #49351e55, #25172f);
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+}
+
+.vs-side-reward b {
+  display: block;
+  color: #f0d9a1;
+  font: 700 23px 'Cinzel', serif;
+}
+
+.vs-side-reward small {
+  color: #b7a4c9;
+  font-size: 9px;
+}
+
+.vs-notes {
+  color: #c9b0e8;
+}
+
+.vs-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  color: #a99bb8;
+  font-size: 10px;
+}
+
+.vs-bottom button {
+  color: #e6ca8d;
+  background: transparent;
+  border: 1px solid #a7834e77;
+  border-radius: 7px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.vs-cell:focus-visible,
+.vs-tools button:focus-visible,
+.vs-numbers button:focus-visible {
+  outline: 2px solid #e8cb8c;
+  outline-offset: -2px;
+}
+
+@media(max-width:680px) {
+  .vs-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vs-side-reward {
+    grid-column: 1 / -1;
+  }
+}
