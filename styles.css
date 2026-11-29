@@ -814,23 +814,26 @@ body.portal-transition::after {
     inset 0 0 15px #d8bb7a30;
 }
 
-/* Branches de la poignée */
+/* Roue de poignée à 3 branches */
 .vault-ring::before {
   content: "";
   position: absolute;
-  width: 8px;
-  height: 105%;
+  width: 7px;
+  height: 100%;
   border-radius: 5px;
   background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
+  transform: rotate(0deg);
 }
 
 .vault-ring::after {
   content: "";
   position: absolute;
-  width: 105%;
-  height: 8px;
+  width: 7px;
+  height: 100%;
   border-radius: 5px;
-  background: linear-gradient(180deg,#8e7547,#f0dca9,#8e7547);
+  background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
+  transform: rotate(120deg);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 /* Centre */
