@@ -1036,3 +1036,7 @@ body.portal-transition::after {
 .vault-ring::after {
   z-index: 2;
 }
+
+.vault-ring {
+  animation: none !important;
+}
