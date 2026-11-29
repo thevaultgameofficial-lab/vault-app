@@ -1141,6 +1141,80 @@ function addDifficultyPreviewButton13(){
   preview.src=getImagePath(filename)
  }
 
+ 
+function difficultyEditorFields13(){
+ const levels=[
+  {key:"easy",label:"🟢 FACILE",xp:25},
+  {key:"normal",label:"🔵 NORMAL",xp:50},
+  {key:"hard",label:"🟣 DIFFICILE",xp:100}
+ ];
+
+ return levels.map(level=>`
+  <div class="vault-difficulty-editor" style="
+   border:1px solid #554078;
+   border-radius:12px;
+   padding:14px;
+   margin:18px 0;
+   background:#171321;
+  ">
+   <h3 style="margin-top:0">
+    ${level.label} · ${level.xp} XP
+   </h3>
+
+   <div class="vault-library-field">
+    <label>Question en français</label>
+    <textarea id="editorQuestionFr_${level.key}" maxlength="1000"></textarea>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Question en anglais</label>
+    <textarea id="editorQuestionEn_${level.key}" maxlength="1000"></textarea>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Règle en français</label>
+    <textarea id="editorRuleFr_${level.key}" maxlength="600"></textarea>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Règle en anglais</label>
+    <textarea id="editorRuleEn_${level.key}" maxlength="600"></textarea>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Séquence (4 éléments)</label>
+    <div class="vault-library-grid">
+     <input id="editorSeq0_${level.key}" maxlength="12">
+     <input id="editorSeq1_${level.key}" maxlength="12">
+     <input id="editorSeq2_${level.key}" maxlength="12">
+     <input id="editorSeq3_${level.key}" maxlength="12">
+    </div>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Les 4 réponses</label>
+    <div class="vault-library-grid">
+     <input id="editorAnswer0_${level.key}" maxlength="40">
+     <input id="editorAnswer1_${level.key}" maxlength="40">
+     <input id="editorAnswer2_${level.key}" maxlength="40">
+     <input id="editorAnswer3_${level.key}" maxlength="40">
+    </div>
+   </div>
+
+   <div class="vault-library-field">
+    <label>Bonne réponse</label>
+    <select id="editorCorrect_${level.key}">
+     <option value="0">Réponse 1</option>
+     <option value="1">Réponse 2</option>
+     <option value="2">Réponse 3</option>
+     <option value="3">Réponse 4</option>
+    </select>
+   </div>
+  </div>
+ `).join("");
+}
+
+ 
 function createLibraryUI(){
   const panel=document.getElementById("vaultDevPanel");
   if(!panel)return;
@@ -1243,6 +1317,7 @@ function createLibraryUI(){
      <option value="3">Réponse 4</option>
     </select>
    </div>
+      ${difficultyEditorFields13()}
 
    <div class="dev-row">
     <button class="dev-action" id="editorSave"></button>
@@ -1254,6 +1329,30 @@ function createLibraryUI(){
   const dataSection=panel.querySelector("#devData")?.closest(".dev-section");
   if(dataSection)panel.insertBefore(section,dataSection);
   else panel.appendChild(section);
+   // Masquer l'ancien éditeur à variante unique
+  [
+   "editorVariant",
+   "editorQuestionFr",
+   "editorQuestionEn",
+   "editorRuleFr",
+   "editorRuleEn",
+   "editorSeq0",
+   "editorSeq1",
+   "editorSeq2",
+   "editorSeq3",
+   "editorAnswer0",
+   "editorAnswer1",
+   "editorAnswer2",
+   "editorAnswer3",
+   "editorCorrect"
+  ].forEach(id=>{
+   const element=document.getElementById(id);
+   if(element){
+    const field=element.closest(".vault-library-field");
+    if(field)field.style.display="none";
+   }
+  });
+ 
 
   document.getElementById("librarySelect").onchange=event=>{
    selectedId=event.target.value||null;
@@ -1344,122 +1443,152 @@ function createLibraryUI(){
   return item.questions;
 }
  
- function fillEditor(){
-  const item=selectedItem();
-  if(!item)return;
+ 
+function fillEditor(){
+ const item=selectedItem();
+ if(!item)return;
 
-  const variants=ensureChallengeVariants(item);
-  const selector=document.getElementById("editorVariant");
+ const variants=ensureChallengeVariants(item);
 
-  selectedVariant=selector.value||selectedVariant||"normal";
-  selector.value=selectedVariant;
+ document.getElementById("editorName").value=item.name||"";
+ document.getElementById("editorTitleFr").value=item.titleFr||item.name||"";
+ document.getElementById("editorTitleEn").value=item.titleEn||item.name||"";
+ document.getElementById("editorImage").value=item.image||"";
 
-  const q=variants[selectedVariant];
+ updateImagePreview();
 
-  document.getElementById("editorName").value=item.name||"";
-  document.getElementById("editorTitleFr").value=item.titleFr||item.name||"";
-  document.getElementById("editorTitleEn").value=item.titleEn||item.name||"";
-  document.getElementById("editorImage").value=item.image||"";
-  updateImagePreview();
+ ["easy","normal","hard"].forEach(key=>{
+  const q=variants[key];
 
-  document.getElementById("editorQuestionFr").value=q.fr.q;
-  document.getElementById("editorQuestionEn").value=q.en.q;
-  document.getElementById("editorRuleFr").value=q.fr.rule;
-  document.getElementById("editorRuleEn").value=q.en.rule;
+  document.getElementById("editorQuestionFr_"+key).value=q.fr.q||"";
+  document.getElementById("editorQuestionEn_"+key).value=q.en.q||"";
+  document.getElementById("editorRuleFr_"+key).value=q.fr.rule||"";
+  document.getElementById("editorRuleEn_"+key).value=q.en.rule||"";
 
   q.fr.sequence.forEach((value,index)=>{
-   document.getElementById("editorSeq"+index).value=value;
+   document.getElementById("editorSeq"+index+"_"+key).value=value;
   });
 
   q.fr.answers.forEach((value,index)=>{
-   document.getElementById("editorAnswer"+index).value=value;
+   document.getElementById("editorAnswer"+index+"_"+key).value=value;
   });
 
-  document.getElementById("editorCorrect").value=String(q.fr.correct);
- }
+  document.getElementById("editorCorrect_"+key).value=String(q.fr.correct);
+ });
+}
 
- function readEditor(){
-  const value=id=>document.getElementById(id).value.trim();
+function readEditor(){
+ const value=id=>document.getElementById(id).value.trim();
 
-  const name=value("editorName");
-  const titleFr=value("editorTitleFr")||name;
-  const titleEn=value("editorTitleEn")||name;
-  const image=value("editorImage");
+ const name=value("editorName");
+ const titleFr=value("editorTitleFr")||name;
+ const titleEn=value("editorTitleEn")||name;
+ const image=value("editorImage");
+
+ const questions={};
+
+ ["easy","normal","hard"].forEach(key=>{
+  const sequence=[0,1,2,3].map(i=>value("editorSeq"+i+"_"+key));
+  const answers=[0,1,2,3].map(i=>value("editorAnswer"+i+"_"+key));
+  const correct=Number(value("editorCorrect_"+key));
 
   const question={
    fr:{
-    q:value("editorQuestionFr"),
-    rule:value("editorRuleFr"),
+    q:value("editorQuestionFr_"+key),
+    rule:value("editorRuleFr_"+key),
     prompt:"Sélectionnez votre réponse :",
-    sequence:[0,1,2,3].map(i=>value("editorSeq"+i)),
-    answers:[0,1,2,3].map(i=>value("editorAnswer"+i)),
-    correct:Number(value("editorCorrect"))
+    sequence:[...sequence],
+    answers:[...answers],
+    correct
    },
    en:{
-    q:value("editorQuestionEn"),
-    rule:value("editorRuleEn"),
+    q:value("editorQuestionEn_"+key),
+    rule:value("editorRuleEn_"+key),
     prompt:"Select your answer:",
-    sequence:[0,1,2,3].map(i=>value("editorSeq"+i)),
-    answers:[0,1,2,3].map(i=>value("editorAnswer"+i)),
-    correct:Number(value("editorCorrect"))
+    sequence:[...sequence],
+    answers:[...answers],
+    correct
    }
   };
 
-  const allFields=[
-   name,titleFr,titleEn,
-   question.fr.q,question.en.q,
-   question.fr.rule,question.en.rule,
-   ...question.fr.sequence,
-   ...question.fr.answers
+  const fields=[
+   question.fr.q,
+   question.en.q,
+   question.fr.rule,
+   question.en.rule,
+   ...sequence,
+   ...answers
   ];
 
-  if(allFields.some(field=>!field)){
-   throw new Error(text("Tous les champs doivent être remplis.","All fields must be completed."));
+  if(fields.some(field=>!field)){
+   throw new Error(
+    text(
+     "Tous les champs doivent être remplis pour les trois difficultés.",
+     "All fields must be completed for all three difficulties."
+    )
+   );
   }
 
-  if(question.fr.correct<0||question.fr.correct>3){
+  if(correct<0||correct>3){
    throw new Error("Invalid answer.");
   }
 
-  return {
-   name,
-   titleFr,
-   titleEn,
-   image,
-   question,
-   variant:selectedVariant
-  };
+  questions[key]=question;
+ });
+
+ if(!name){
+  throw new Error(text("Le nom du défi est obligatoire.","Challenge name is required."));
  }
 
+ return {
+  name,
+  titleFr,
+  titleEn,
+  image,
+  questions
+ };
+}
 
- 
- function saveEditor(){
-  const item=selectedItem();
-  if(!item){
-   document.getElementById("editorStatus").textContent=text("Crée d'abord un défi.","Create a challenge first.");
-   return
-  }
+function saveEditor(){
+ const item=selectedItem();
 
-  try{
-   const data=readEditor();
-   const variants=ensureChallengeVariants(item);
-
-   item.name=data.name;
-   item.titleFr=data.titleFr;
-   item.titleEn=data.titleEn;
-   item.image=data.image;
-   variants[data.variant]=data.question;
-
-   saveLibrary();
-   updateLibraryUI();
-
-   document.getElementById("editorStatus").textContent=text("Variante enregistrée.","Variant saved.");
-
-   if(library.activeId===item.id)renderChallenge()
-  }catch(error){
-   document.getElementById("editorStatus").textContent=error.message
-  }
+ if(!item){
+  document.getElementById("editorStatus").textContent=
+   text("Crée d'abord un défi.","Create a challenge first.");
+  return;
  }
+
+ try{
+  const data=readEditor();
+  const variants=ensureChallengeVariants(item);
+
+  item.name=data.name;
+  item.titleFr=data.titleFr;
+  item.titleEn=data.titleEn;
+  item.image=data.image;
+
+  ["easy","normal","hard"].forEach(key=>{
+   variants[key]=data.questions[key];
+  });
+
+  saveLibrary();
+  updateLibraryUI();
+
+  document.getElementById("editorStatus").textContent=
+   text(
+    "Les trois difficultés ont été enregistrées !",
+    "All three difficulties have been saved!"
+   );
+
+  if(library.activeId===item.id){
+   renderChallenge();
+  }
+
+ }catch(error){
+  document.getElementById("editorStatus").textContent=error.message;
+ }
+}
+
 
  function activateChallenge(){
   const item=selectedItem();
