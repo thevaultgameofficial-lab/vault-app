@@ -4148,3 +4148,46 @@ render();
  setInterval(checkDeployment,3000);
 
 })();
+
+
+/* =========================================
+   VAULT — MOUSE DEPTH INTERACTION 3.2
+========================================= */
+
+(function(){
+
+ const vault=document.querySelector('.vault-art');
+
+ if(!vault)return;
+
+ const door=vault.querySelector('.vault-door');
+
+ if(!door)return;
+
+ if(window.matchMedia('(hover: none)').matches)return;
+
+ vault.addEventListener('mousemove',function(e){
+
+  const rect=vault.getBoundingClientRect();
+
+  const x=(e.clientX-rect.left)/rect.width;
+  const y=(e.clientY-rect.top)/rect.height;
+
+  const rotateY=(x-.5)*12;
+  const rotateX=(.5-y)*8;
+
+  door.style.setProperty('--vault-mouse-x',x*100+'%');
+  door.style.setProperty('--vault-mouse-y',y*100+'%');
+
+  door.style.transform=
+   `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+
+ });
+
+ vault.addEventListener('mouseleave',function(){
+
+  door.style.transform='';
+
+ });
+
+})();
