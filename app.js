@@ -4150,43 +4150,59 @@ render();
 })();
 
 
+
 /* =========================================
-   VAULT — MOUSE DEPTH INTERACTION 3.2
+   VAULT — INTERACTIVE ARMORED DOOR 3.3
 ========================================= */
 
 (function(){
 
- const vault=document.querySelector('.vault-art');
+ const vault = document.querySelector('.vault-art');
+ if(!vault) return;
 
- if(!vault)return;
+ const door = vault.querySelector('.vault-door');
+ if(!door) return;
 
- const door=vault.querySelector('.vault-door');
+ if(window.matchMedia('(hover: none)').matches) return;
 
- if(!door)return;
+ let mouseX = 0;
+ let mouseY = 0;
+ let frame = null;
 
- if(window.matchMedia('(hover: none)').matches)return;
+ function updateDoor(){
 
- vault.addEventListener('mousemove',function(e){
+  const openAngle = vault.matches(':hover') ? -17 : 0;
 
-  const rect=vault.getBoundingClientRect();
+  door.style.transform =
+   `rotateY(${openAngle + mouseX}deg) rotateX(${mouseY}deg)`;
 
-  const x=(e.clientX-rect.left)/rect.width;
-  const y=(e.clientY-rect.top)/rect.height;
+  frame = null;
+ }
 
-  const rotateY=(x-.5)*12;
-  const rotateX=(.5-y)*8;
+ vault.addEventListener('mousemove', function(e){
 
-  door.style.setProperty('--vault-mouse-x',x*100+'%');
-  door.style.setProperty('--vault-mouse-y',y*100+'%');
+  const rect = vault.getBoundingClientRect();
 
-  door.style.transform=
-   `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+
+  mouseX = (x - 0.5) * 5;
+  mouseY = (0.5 - y) * 3;
+
+  if(!frame) frame = requestAnimationFrame(updateDoor);
 
  });
 
- vault.addEventListener('mouseleave',function(){
+ vault.addEventListener('mouseenter', function(){
+  if(!frame) frame = requestAnimationFrame(updateDoor);
+ });
 
-  door.style.transform='';
+ vault.addEventListener('mouseleave', function(){
+
+  mouseX = 0;
+  mouseY = 0;
+
+  if(!frame) frame = requestAnimationFrame(updateDoor);
 
  });
 
