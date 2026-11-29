@@ -814,7 +814,7 @@ body.portal-transition::after {
     inset 0 0 15px #d8bb7a30;
 }
 
-/* Roue de poignée à 3 branches */
+/* Roue de poignée — 3 branches propres */
 .vault-ring::before {
   content: "";
   position: absolute;
@@ -833,23 +833,7 @@ body.portal-transition::after {
   border-radius: 5px;
   background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
   transform: rotate(120deg);
-  box-shadow: 0 0 0 0 transparent;
 }
-
-/* Centre */
-.vault-core {
-  z-index: 3;
-  font-size: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid #f0dca9;
-  background: radial-gradient(circle,#e2c47e,#8e7547,#302516);
-  box-shadow:
-    0 0 15px #d8bb7a88,
-    inset 0 0 5px #fff5d5;
-}
-
 /* Boulon supérieur */
 .vault-door i {
   top: 16px;
