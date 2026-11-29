@@ -662,3 +662,77 @@ body.portal-transition::after {
     animation: none !important;
   }
 }
+
+
+/* =========================================
+   VAULT — HERO TYPOGRAPHY INTERACTION
+========================================= */
+
+/* Saison */
+.hero-copy .eyebrow {
+  display: inline-block;
+  transform-origin: left center;
+  transition:
+    transform .3s ease,
+    text-shadow .3s ease,
+    letter-spacing .3s ease;
+}
+
+.hero-copy .eyebrow:hover {
+  transform: scale(1.08);
+  letter-spacing: .24em;
+  text-shadow: 0 0 14px #d8bb7a66;
+}
+
+/* Titre principal */
+.hero-copy h1 {
+  transform-origin: left center;
+  transition:
+    transform .35s cubic-bezier(.2,.8,.2,1),
+    text-shadow .35s ease;
+}
+
+.hero-copy h1:hover {
+  transform: scale(1.045);
+  text-shadow: 0 0 22px #d8bb7a18;
+}
+
+/* Héritage */
+.hero-copy h1 em {
+  display: inline-block;
+  transform-origin: left center;
+  transition:
+    transform .35s ease,
+    text-shadow .35s ease,
+    color .35s ease;
+}
+
+.hero-copy h1 em:hover {
+  transform: scale(1.09);
+  text-shadow: 0 0 20px #d8bb7a55;
+  color: #f5e5bb;
+}
+
+/* Description */
+.hero-copy > .muted {
+  transition:
+    transform .3s ease,
+    color .3s ease;
+  transform-origin: left center;
+}
+
+.hero-copy > .muted:hover {
+  transform: scale(1.035);
+  color: #c5c2bc;
+}
+
+/* Mobile et réduction des animations */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .hero-copy .eyebrow:hover,
+  .hero-copy h1:hover,
+  .hero-copy h1 em:hover,
+  .hero-copy > .muted:hover {
+    transform: none;
+    text-shadow: none;
+  }
+}
