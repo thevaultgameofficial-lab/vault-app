@@ -635,26 +635,47 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   button.textContent="⚙ DEV MODE";
   button.addEventListener("click",openConsole);
   document.body.appendChild(button);
-    // VAULT — DEV BUTTON MOBILE POSITION
+   
+  // VAULT — DEV BUTTON FLOATING POSITION
   const devMobileStyle = document.createElement("style");
 
   devMobileStyle.textContent = `
-    @media (max-width: 760px) {
+    #vaultDevButton {
+      position: fixed !important;
+      top: 58px !important;
+      right: 12px !important;
+      bottom: auto !important;
+      left: auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: 125px !important;
+      padding: 8px 11px !important;
+      margin: 0 !important;
+      border-radius: 20px !important;
+      font-size: 10px !important;
+      letter-spacing: 1px !important;
+      z-index: 9998 !important;
+      opacity: .78;
+      box-shadow: 0 4px 18px #0008 !important;
+      transition: opacity .2s, transform .2s !important;
+    }
+
+    #vaultDevButton:active {
+      opacity: 1;
+      transform: scale(.96);
+    }
+
+    @media (min-width: 761px) {
       #vaultDevButton {
-        position: fixed !important;
-        bottom: calc(82px + env(safe-area-inset-bottom)) !important;
-        right: 12px !important;
-        left: auto !important;
         top: auto !important;
-        width: auto !important;
-        max-width: 150px !important;
-        margin: 0 !important;
-        z-index: 20 !important;
+        right: auto !important;
+        bottom: auto !important;
       }
     }
   `;
 
   document.head.appendChild(devMobileStyle);
+
 
   const overlay=document.createElement("div");
   overlay.id="vaultDevOverlay";
