@@ -1181,9 +1181,13 @@ body.portal-transition::after {
 }
 
 
-/* =========================================
-   VAULT SUDOKU — STRUCTURE & GRID FIX
-========================================= */
+
+/* ==========================================================
+   VAULT SUDOKU — ANCIENT SANCTUARY
+   Version consolidée · Violet royal · Or ancien
+========================================================== */
+
+/* 1. ATMOSPHÈRE */
 
 #sudokuView {
   position: relative;
@@ -1197,287 +1201,18 @@ body.portal-transition::after {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 15% 20%, #8d55d522, transparent 35%),
-    radial-gradient(circle at 85% 65%, #7541b522, transparent 40%),
-    radial-gradient(ellipse at center, #21152e55, transparent 75%);
-}
-
-#sudokuView .sudoku-card {
-  padding: 18px;
-  overflow: hidden;
-  border-color: #a7834e66;
-  background: linear-gradient(145deg, #21182c, #111019);
-  box-shadow: 0 15px 45px #0007, 0 0 25px #8757bd12;
-}
-
-.vs-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  gap: 18px;
-  align-items: start;
-  margin-top: 20px;
-}
-
-.vs-main {
-  min-width: 0;
-}
-
-.vs-side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.vs-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  color: #d9c5ed;
-  font: 10px 'Cinzel', serif;
-  margin-bottom: 12px;
-}
-
-.vs-difficulties {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-bottom: 15px;
-}
-
-.vs-difficulties button,
-.vs-tools button,
-.vs-numbers button {
-  cursor: pointer;
-  color: #e8d9f3;
-  background: #251b32;
-  border: 1px solid #9874bd66;
-  border-radius: 8px;
-  padding: 10px;
-  font: 600 10px 'Cinzel', serif;
-  transition: .2s ease;
-}
-
-.vs-difficulties button.active,
-.vs-difficulties button:hover,
-.vs-tools button:hover,
-.vs-numbers button:hover {
-  border-color: #e2c17c;
-  background: #72502d44;
-  color: #f5dfa8;
-  box-shadow: 0 0 12px #d8bb7a22;
-}
-
-.vs-grid {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  width: 100%;
-  aspect-ratio: 1;
-  border: 2px solid #d5b66e;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #0e0b15;
-  box-shadow: 0 0 25px #9b6bd522;
-}
-
-.vs-cell {
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  position: relative;
-  padding: 0;
-  border: 0;
-  border-right: 1px solid #9a7db044;
-  border-bottom: 1px solid #9a7db044;
-  border-radius: 0;
-  background: #21182d;
-  color: #f0dfb8;
-  font: 600 clamp(12px, 3vw, 21px) 'Cinzel', serif;
-  cursor: pointer;
-}
-
-.vs-cell:nth-child(3n) {
-  border-right: 2px solid #c5a366;
-}
-
-.vs-cell:nth-child(9n) {
-  border-right: 0;
-}
-
-.vs-cell:nth-child(n+19):nth-child(-n+27),
-.vs-cell:nth-child(n+46):nth-child(-n+54) {
-  border-bottom: 2px solid #c5a366;
-}
-
-.vs-cell:nth-child(n+73) {
-  border-bottom: 0;
-}
-
-.vs-cell.selected {
-  background: #7952a366;
-  box-shadow: inset 0 0 0 2px #c4a0f0;
-}
-
-.vs-cell.related {
-  background: #73529b44;
-}
-
-.vs-cell.same-number {
-  background: #a17bcb55;
-  color: #fff0bd;
-}
-
-.vs-cell.given {
-  color: #e8d3a2;
-}
-
-.vs-cell.error {
-  color: #ff928d;
-  background: #a52c3b33;
-}
-
-.vs-numbers {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 13px;
-}
-
-.vs-numbers button {
-  min-width: 0;
-  padding: 9px 2px;
-  font-size: 13px;
-}
-
-.vs-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 13px;
-}
-
-.vs-tools button {
-  min-width: 0;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 10px;
-}
-
-.vs-stat {
-  padding: 13px;
-  border: 1px solid #a7834e66;
-  border-radius: 10px;
-  background: #21182dcc;
-}
-
-.vs-stat b {
-  display: block;
-  color: #f0d9a1;
-  font: 700 20px 'Cinzel', serif;
-}
-
-.vs-stat small {
-  color: #a99bb8;
-  font-size: 9px;
-}
-
-.vs-side-reward {
-  border: 1px solid #d5b66e88;
-  background: linear-gradient(145deg, #49351e55, #25172f);
-  border-radius: 12px;
-  padding: 15px;
-  text-align: center;
-}
-
-.vs-side-reward b {
-  display: block;
-  color: #f0d9a1;
-  font: 700 23px 'Cinzel', serif;
-}
-
-.vs-side-reward small {
-  color: #b7a4c9;
-  font-size: 9px;
-}
-
-.vs-notes {
-  color: #c9b0e8;
-}
-
-.vs-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 15px;
-  color: #a99bb8;
-  font-size: 10px;
-}
-
-.vs-bottom button {
-  color: #e6ca8d;
-  background: transparent;
-  border: 1px solid #a7834e77;
-  border-radius: 7px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.vs-cell:focus-visible,
-.vs-tools button:focus-visible,
-.vs-numbers button:focus-visible {
-  outline: 2px solid #e8cb8c;
-  outline-offset: -2px;
-}
-
-@media(max-width:680px) {
-  .vs-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .vs-side {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .vs-side-reward {
-    grid-column: 1 / -1;
-  }
-}
-
-
-/* =========================================================
-   VAULT SUDOKU — SANCTUAIRE ANCIEN · VISUAL UPGRADE
-   À ajouter tout à la fin du CSS
-========================================================= */
-
-/* --- Atmosphère générale --- */
-
-#sudokuView {
-  position: relative;
-  isolation: isolate;
-}
-
-#sudokuView::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -35px -25px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 12%, #7140a744, transparent 48%),
+    radial-gradient(ellipse at 50% 15%, #7140a744, transparent 48%),
     radial-gradient(ellipse at 8% 65%, #542b8730, transparent 38%),
     radial-gradient(ellipse at 95% 85%, #7b4ab522, transparent 35%),
     radial-gradient(1px 1px at 10% 12%, #fff 98%, transparent),
     radial-gradient(1px 1px at 22% 43%, #d8c0ff 98%, transparent),
-    radial-gradient(1px 1px at 76% 18%, #fff 98%, transparent),
-    radial-gradient(1.5px 1.5px at 89% 57%, #d8c0ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 76% 18%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 89% 57%, #d8c0ff 98%, transparent),
     radial-gradient(1px 1px at 54% 91%, #fff 98%, transparent),
     linear-gradient(145deg, #10091b, #0b0912 65%, #130d20);
-  opacity: .95;
 }
 
-/* --- En-tête du sanctuaire --- */
+/* 2. EN-TÊTE */
 
 #sudokuView .page-intro {
   position: relative;
@@ -1485,29 +1220,32 @@ body.portal-transition::after {
   padding-bottom: 12px;
 }
 
+#sudokuView .page-intro h1 {
+  color: #f0d9a4;
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  letter-spacing: .12em;
+  text-shadow:
+    0 0 12px #a77bd966,
+    0 2px 2px #000;
+}
+
 #sudokuView .page-intro::after {
   content: "✧ ━━━━━━━━━━━━━━━━━ ✧";
   display: block;
   margin-top: 12px;
   color: #b9955d;
-  font: 10px Cinzel, serif;
+  font: 10px 'Cinzel', serif;
   letter-spacing: .2em;
-  opacity: .75;
+  opacity: .8;
 }
 
-#sudokuView .page-intro h1 {
-  color: #f0d9a4;
-  text-shadow:
-    0 0 12px #a77bd966,
-    0 2px 2px #000;
-  letter-spacing: .12em;
-}
-
-/* --- Grand panneau ornemental --- */
+/* 3. PANNEAU PRINCIPAL */
 
 #sudokuView .sudoku-card {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
+  padding: 22px;
   border: 1px solid #b9955d99;
   border-radius: 15px;
   background:
@@ -1520,13 +1258,12 @@ body.portal-transition::after {
     inset 0 0 45px #9a6ac00d;
 }
 
-/* Coins décoratifs */
+/* Ornements des quatre coins */
 
 #sudokuView .sudoku-card::before,
 #sudokuView .sudoku-card::after {
-  content: "✦";
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   color: #e2c17c;
   font-size: 19px;
   text-shadow: 0 0 12px #d5a95b99;
@@ -1534,75 +1271,144 @@ body.portal-transition::after {
 }
 
 #sudokuView .sudoku-card::before {
+  content: "✦";
   top: 9px;
   left: 12px;
 }
 
 #sudokuView .sudoku-card::after {
+  content: "✦";
   top: 9px;
   right: 12px;
 }
 
-/* --- Bandeau supérieur --- */
+/* 4. ORGANISATION DU JEU */
+
+.vs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 18px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.vs-main {
+  min-width: 0;
+  position: relative;
+}
+
+.vs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 5. BANDEAU SUPÉRIEUR */
 
 .vs-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   padding: 8px 20px 16px;
+  margin-bottom: 14px;
   color: #e5c987;
-  letter-spacing: .18em;
+  font: 10px 'Cinzel', serif;
+  letter-spacing: .15em;
   text-shadow: 0 0 12px #b58b4933;
   border-bottom: 1px solid #b9955d66;
 }
 
 .vs-xp {
+  padding: 7px 11px;
   border: 1px solid #a987d4aa;
+  border-radius: 7px;
   background: linear-gradient(120deg, #39254e, #21172e);
   color: #e0c6ff;
   box-shadow: 0 0 15px #8b5dc522;
+  letter-spacing: .04em;
 }
 
-/* --- Choix de difficulté --- */
+/* 6. DIFFICULTÉS */
 
 .vs-difficulties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .vs-difficulties button {
   position: relative;
   overflow: hidden;
-  min-height: 53px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 5px;
   border: 1px solid #92704488;
   border-radius: 9px;
   background: linear-gradient(145deg, #2b2038, #17121f);
   color: #e4d3b1;
-  box-shadow: inset 0 1px #ffffff0b;
-  letter-spacing: .04em;
+  font: 600 10px 'Cinzel', serif;
+  cursor: pointer;
+  transition: .2s ease;
 }
 
-.vs-difficulties button::before {
-  content: "✧";
+.vs-difficulties button small {
   display: block;
-  margin-bottom: 3px;
-  color: #c4a0ed;
-  font-size: 12px;
+  margin-top: 4px;
+  color: #c3a9dc;
+  font-size: 9px;
 }
 
-.vs-difficulties button.active {
+.vs-difficulties button.active,
+.vs-difficulties button:hover {
   border-color: #e3c47e;
   background:
     radial-gradient(ellipse at 50% 0%, #a67ac044, transparent 75%),
     linear-gradient(145deg, #49344f, #24192f);
+  color: #ffe8b5;
   box-shadow:
     0 0 0 1px #e2c17c33,
     0 0 20px #a779d533,
     inset 0 0 16px #d7b46b12;
 }
 
-/* --- Grille Sudoku --- */
+/* 7. EN-TÊTE DE PARTIE */
+
+.vs-game-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: #e6ca8c;
+  font: 11px 'Cinzel', serif;
+  letter-spacing: .08em;
+}
+
+.vs-game-head span:first-child {
+  text-shadow: 0 0 12px #b58b4944;
+  filter: drop-shadow(0 0 5px #b68ae855);
+}
+
+#vs-timer {
+  padding: 5px 10px;
+  border: 1px solid #92704477;
+  border-radius: 6px;
+  background: #21172e;
+  color: #f1dba8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 8. GRILLE */
 
 .vs-grid {
   position: relative;
-  width: min(100%, 540px);
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
   border: 2px solid #d2ae6c;
   border-radius: 5px;
   background: #100d18;
@@ -1613,25 +1419,37 @@ body.portal-transition::after {
     0 15px 35px #0009;
 }
 
-/* Cellules */
+/* Cases */
 
 .vs-cell {
-  background:
-    linear-gradient(145deg, #211a2d, #171321);
-  color: #d8c3f1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
   border-right: 1px solid #9476ad55;
   border-bottom: 1px solid #9476ad55;
+  border-radius: 0;
+  background: linear-gradient(145deg, #211a2d, #171321);
+  color: #d8c3f1;
+  font: 600 clamp(12px, 3vw, 21px) 'Cinzel', serif;
+  cursor: pointer;
   transition: background .15s, box-shadow .15s;
 }
 
-.vs-cell:nth-child(3n):not(:nth-child(9n)) {
+/* Séparations des blocs 3 × 3 */
+
+.vs-cell.block-right {
   border-right: 2px solid #c5a15e;
 }
 
-.vs-cell:nth-child(n+19):nth-child(-n+27),
-.vs-cell:nth-child(n+46):nth-child(-n+54) {
+.vs-cell.block-bottom {
   border-bottom: 2px solid #c5a15e;
 }
+
+/* États des cases */
 
 .vs-cell.fixed {
   color: #f2dca6;
@@ -1640,6 +1458,7 @@ body.portal-transition::after {
 }
 
 .vs-cell.selected {
+  z-index: 1;
   background: #694b91 !important;
   box-shadow:
     inset 0 0 0 2px #f0d18a,
@@ -1651,12 +1470,16 @@ body.portal-transition::after {
   background: #49365e;
 }
 
+.vs-cell.related {
+  background: #382944;
+}
+
 .vs-cell.wrong {
   background: #572536;
   color: #ffaaaa;
 }
 
-/* Notes manuscrites */
+/* Notes */
 
 .vs-notes {
   color: #c9a9ee;
@@ -1664,12 +1487,24 @@ body.portal-transition::after {
   text-shadow: 0 0 5px #b68bdf55;
 }
 
-/* --- Pavé numérique --- */
+/* 9. PAVÉ NUMÉRIQUE */
+
+.vs-numbers {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 15px;
+}
 
 .vs-numbers button {
+  min-width: 0;
+  padding: 9px 2px;
   border: 1px solid #92704488;
+  border-radius: 7px;
   background: linear-gradient(145deg, #352640, #1b1524);
   color: #f0d9a6;
+  font: 600 13px 'Cinzel', serif;
+  cursor: pointer;
   box-shadow: inset 0 1px #ffffff0c;
   transition: .2s;
 }
@@ -1681,15 +1516,29 @@ body.portal-transition::after {
   transform: translateY(-2px);
 }
 
-/* --- Outils et plume --- */
+/* 10. OUTILS */
 
-.vs-tools button {
-  min-height: 42px;
-  border: 1px solid #876b9e88;
-  background: linear-gradient(145deg, #30223e, #191421);
-  color: #dfc9ed;
+.vs-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 13px;
 }
 
+.vs-tools button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px;
+  border: 1px solid #876b9e88;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #30223e, #191421);
+  color: #dfc9ed;
+  font: 600 10px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.vs-tools button:hover,
 .vs-tools button.active {
   border-color: #d8b96f;
   background: linear-gradient(145deg, #57405e, #30203e);
@@ -1697,28 +1546,32 @@ body.portal-transition::after {
   box-shadow: 0 0 14px #b58b4933;
 }
 
-.vs-game-head {
-  color: #e6ca8c;
-  letter-spacing: .08em;
-}
-
-.vs-game-head span:first-child {
-  text-shadow: 0 0 12px #b58b4944;
-}
+/* 11. RÉCOMPENSE ET NOUVELLE GRILLE */
 
 .vs-bottom {
-  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 13px;
   border-top: 1px solid #a9874d44;
+  color: #c3b4d0;
+  font-size: 10px;
 }
 
-/* --- Boutons principaux --- */
+.vs-bottom b {
+  color: #f0d69b;
+}
 
 .vs-btn {
+  padding: 10px 15px;
   border: 1px solid #e0bf79;
   border-radius: 8px;
-  background:
-    linear-gradient(110deg, #8b6940, #5c3c62 55%, #3b2850);
+  background: linear-gradient(110deg, #8b6940, #5c3c62 55%, #3b2850);
   color: #fff0c8;
+  font: 600 10px 'Cinzel', serif;
+  cursor: pointer;
   box-shadow:
     inset 0 1px #ffffff33,
     0 4px 15px #0005;
@@ -1734,12 +1587,12 @@ body.portal-transition::after {
   transform: translateY(-2px);
 }
 
-/* --- Cartes de statistiques --- */
+/* 12. STATISTIQUES */
 
-.vs-stat,
-.vs-side-reward {
+.vs-stat {
   position: relative;
   overflow: hidden;
+  padding: 13px;
   border: 1px solid #a9874d77;
   border-radius: 10px;
   background:
@@ -1759,18 +1612,33 @@ body.portal-transition::after {
 }
 
 .vs-stat strong {
+  display: block;
   color: #f0d8a0;
+  font: 700 20px 'Cinzel', serif;
   text-shadow: 0 0 13px #d8b66b33;
-  font-family: Cinzel, serif;
 }
 
-/* --- Récompense : petit coffre --- */
+.vs-stat small {
+  color: #b8a9c5;
+  font-size: 9px;
+  letter-spacing: .07em;
+}
+
+/* 13. COFFRE DE RÉCOMPENSE */
 
 .vs-side-reward {
-  padding-top: 20px;
+  position: relative;
+  overflow: hidden;
+  padding: 20px 15px;
+  border: 1px solid #d5b66e99;
+  border-radius: 12px;
+  text-align: center;
   background:
     radial-gradient(ellipse at 50% 0%, #8758b044, transparent 70%),
     linear-gradient(145deg, #30213e, #17121f);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 0 18px #9b6bd522;
 }
 
 .vs-side-reward span {
@@ -1778,11 +1646,11 @@ body.portal-transition::after {
   display: block;
   width: 52px;
   height: 36px;
-  margin: 4px auto 16px;
-  font-size: 0;
+  margin: 13px auto 18px;
   border: 2px solid #e0bd72;
   border-radius: 5px;
   background: linear-gradient(145deg, #9b7443, #51364a);
+  font-size: 0;
   box-shadow:
     0 0 15px #d6ad5b55,
     inset 0 0 8px #ffe4a344;
@@ -1811,15 +1679,27 @@ body.portal-transition::after {
 }
 
 .vs-side-reward b {
+  display: block;
   color: #f0d69b;
+  font: 700 13px 'Cinzel', serif;
 }
 
-/* --- Sanctuaire vide --- */
+.vs-side-reward small {
+  display: block;
+  margin-top: 8px;
+  color: #b7a4c9;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* 14. ÉCRAN D'ACCUEIL DU SUDOKU */
 
 .vs-empty {
   position: relative;
   padding: 55px 20px;
   border: 1px solid #b18b5d77;
+  border-radius: 12px;
+  text-align: center;
   background:
     radial-gradient(ellipse at 50% 30%, #70449444, transparent 65%),
     linear-gradient(145deg, #21172f, #100e18);
@@ -1829,24 +1709,44 @@ body.portal-transition::after {
 .vs-empty > div {
   display: inline-block;
   color: #e2c27e;
+  font-size: 42px;
   filter: drop-shadow(0 0 15px #b68ae8);
   animation: vaultFeatherFloat 3s ease-in-out infinite;
 }
 
 .vs-empty h2 {
   color: #f0d7a1;
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
   text-shadow: 0 0 15px #b68ae855;
 }
 
-@keyframes vaultFeatherFloat {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-7px) rotate(5deg); }
+.vs-empty p {
+  color: #b7a4c9;
 }
 
-/* --- Quêtes, reliques et classement --- */
+@keyframes vaultFeatherFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(5deg);
+  }
+}
+
+/* 15. QUÊTES ET RELIQUES */
+
+.vs-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
 
 .vs-panels > section,
-.vs-ranking {
+.vs-ranking,
+.vs-profile-panel {
+  min-width: 0;
+  padding: 15px;
   border: 1px solid #a9874d66;
   border-radius: 11px;
   background:
@@ -1859,6 +1759,7 @@ body.portal-transition::after {
 .vs-ranking h3,
 .vs-profile-panel h3 {
   color: #ebd09a;
+  font: 600 13px 'Cinzel', serif;
   letter-spacing: .06em;
 }
 
@@ -1882,47 +1783,178 @@ body.portal-transition::after {
   color: #f0d7a1;
 }
 
+.vs-title {
+  margin-top: 12px;
+  color: #d9c0f1;
+  font: 11px 'Cinzel', serif;
+}
+
+/* 16. CLASSEMENT SUDOKU */
+
+.vs-ranking {
+  margin-top: 20px;
+}
+
 .vs-rank-row {
+  padding: 9px;
   border: 1px solid #ffffff0c;
+  border-radius: 7px;
   background: linear-gradient(90deg, #ffffff08, #a77bd00a);
 }
 
 .vs-rank-row.you {
   border-color: #c2a0ed;
+  background: linear-gradient(90deg, #744b9c44, #a77bd01a);
   box-shadow: 0 0 12px #9e6bd522;
 }
 
-/* --- Adaptation mobile --- */
+/* 17. PROFIL */
 
-@media (max-width: 680px) {
-  #sudokuView .sudoku-card {
-    border-radius: 10px;
-  }
+.vs-profile-panel {
+  margin-top: 15px;
+}
 
+.vs-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vs-profile-stats span {
+  padding: 10px 5px;
+  border: 1px solid #a9874d44;
+  border-radius: 8px;
+  background: #21172e;
+  color: #c9b8d7;
+  text-align: center;
+  font-size: 10px;
+}
+
+.vs-profile-stats b {
+  display: block;
+  color: #f0d69b;
+  font: 700 17px 'Cinzel', serif;
+}
+
+/* 18. ACCESSIBILITÉ */
+
+.vs-cell:focus-visible,
+.vs-tools button:focus-visible,
+.vs-numbers button:focus-visible,
+.vs-difficulties button:focus-visible,
+.vs-btn:focus-visible {
+  outline: 2px solid #e8cb8c;
+  outline-offset: -2px;
+}
+
+/* 19. TABLETTES */
+
+@media (max-width: 850px) {
   .vs-layout {
-    gap: 15px;
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 12px;
   }
 
-  .vs-side {
-    gap: 8px;
+  #sudokuView .sudoku-card {
+    padding: 17px;
   }
 }
 
+/* 20. MOBILES */
+
+@media (max-width: 680px) {
+  .vs-layout {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .vs-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .vs-side-reward {
+    grid-column: 1 / -1;
+  }
+
+  .vs-panels {
+    grid-template-columns: 1fr;
+  }
+
+  #sudokuView .sudoku-card {
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .vs-grid {
+    box-shadow:
+      0 0 0 3px #30223d,
+      0 0 0 4px #9e7947aa,
+      0 0 22px #9664c044;
+  }
+}
+
+/* 21. PETITS ÉCRANS */
+
 @media (max-width: 420px) {
   .vs-topline {
-    padding-left: 8px;
-    padding-right: 8px;
-    letter-spacing: .08em;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 9px;
+    letter-spacing: .07em;
+  }
+
+  .vs-difficulties {
+    gap: 5px;
+  }
+
+  .vs-difficulties button {
+    font-size: 9px;
   }
 
   .vs-grid {
     box-shadow:
       0 0 0 2px #30223d,
       0 0 0 3px #9e7947aa,
-      0 0 20px #9664c044;
+      0 0 18px #9664c044;
   }
 
   .vs-cell {
     font-size: clamp(11px, 4vw, 17px);
   }
+
+  .vs-numbers {
+    gap: 3px;
+  }
+
+  .vs-numbers button {
+    padding: 8px 1px;
+    font-size: 12px;
+  }
+
+  .vs-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .vs-bottom button {
+    width: 100%;
+  }
 }
+
+/* 22. RÉDUCTION DES ANIMATIONS */
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-empty > div {
+    animation: none;
+  }
+
+  .vs-btn,
+  .vs-cell,
+  .vs-tools button,
+  .vs-numbers button {
+    transition: none;
+  }
+}
+
