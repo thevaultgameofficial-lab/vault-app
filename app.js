@@ -423,8 +423,7 @@ function renderChallenge(){
 function completeChallenge(){
  if(state.completedDays.includes(todayKey())){showToast(t('alreadyDone'));return}
  if(selectedAnswer===null){showToast(t('choose'));return}
- if(selectedAnswer!==activeQuestion()[language].correct){
-  const f=document.getElementById('feedback');
+if(selectedAnswer!==window.activeQuestion()[language].correct){  const f=document.getElementById('feedback');
   f.textContent=t('wrong');
   f.className='feedback error';
   return
@@ -486,8 +485,6 @@ document.getElementById('resetButton').addEventListener('click',()=>{
   showToast(t('resetDone'))
  }
 });
-
-render();
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
@@ -848,6 +845,7 @@ function activeQuestion(){
 }
 
  window.activeQuestion = ()=>activeQuestion();
+ render();
 
   /* VAULT 1.3 — DIFFICULTY DATA */
 const VAULT_DIFFICULTIES_13={
