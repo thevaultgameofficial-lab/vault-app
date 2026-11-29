@@ -319,3 +319,228 @@
     animation: none !important;
   }
 }
+
+
+/* =========================================
+   VAULT — LIVING WORLD 2.0
+   Ambient background, artifacts, XP, progress
+========================================= */
+
+/* 1. FOND VIVANT */
+body {
+  background:
+    radial-gradient(ellipse at 15% 15%, #7051a512, transparent 38%),
+    radial-gradient(ellipse at 85% 65%, #d8bb7a0b, transparent 40%),
+    radial-gradient(ellipse at 50% -15%, #29251d 0, transparent 42%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 20% 30%, #a77be80b, transparent 25%),
+    radial-gradient(circle at 80% 70%, #d8bb7a09, transparent 28%);
+  animation: ambientMovement 18s ease-in-out infinite alternate;
+}
+
+@keyframes ambientMovement {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.08); }
+}
+
+/* 2. ARTEFACTS INTERACTIFS */
+.artifact-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform .35s cubic-bezier(.2,.8,.2,1),
+    border-color .35s,
+    box-shadow .35s;
+}
+
+.artifact-card:not(.locked):hover {
+  transform: translateY(-7px) scale(1.025);
+  z-index: 2;
+  box-shadow:
+    0 12px 35px #0006,
+    0 0 22px #d8bb7a20;
+}
+
+.artifact-card:not(.locked):hover .artifact-image,
+.artifact-card:not(.locked):hover .artifact-symbol {
+  transform: scale(1.09);
+  filter: drop-shadow(0 0 12px #d8bb7a55);
+}
+
+.artifact-image,
+.artifact-symbol {
+  transition:
+    transform .4s cubic-bezier(.2,.8,.2,1),
+    filter .4s;
+}
+
+.artifact-card:not(.locked)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    #ffffff12 48%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+
+.artifact-card:not(.locked):hover::after {
+  opacity: 1;
+  animation: artifactShine .8s ease;
+}
+
+@keyframes artifactShine {
+  to { transform: translateX(100%); }
+}
+
+/* 3. SURBRILLANCE DES RARETÉS */
+.artifact-card.rarity-card-legendary:not(.locked):hover {
+  box-shadow: 0 0 28px #d8aa4f35;
+}
+
+.artifact-card.rarity-card-mythic:not(.locked):hover {
+  box-shadow: 0 0 32px #d66b5150;
+}
+
+.artifact-card.rarity-card-epic:not(.locked):hover {
+  box-shadow: 0 0 28px #a47bd845;
+}
+
+/* 4. XP ET RÉCOMPENSES */
+.xp-reward {
+  text-shadow: 0 0 12px #a9c7a855;
+  transition: transform .25s, text-shadow .25s;
+}
+
+.xp-reward:hover {
+  transform: scale(1.12);
+  text-shadow: 0 0 18px #a9c7a8aa;
+}
+
+.stat-card {
+  transition:
+    transform .3s ease,
+    border-color .3s,
+    box-shadow .3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #d8bb7a66;
+  box-shadow: 0 8px 25px #d8bb7a12;
+}
+
+.stat-icon {
+  transition: transform .3s, filter .3s;
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 8px #d8bb7a99);
+}
+
+/* 5. PROGRESSIONS */
+.progress-track {
+  box-shadow: 0 0 10px #0005;
+}
+
+.progress-track span {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 10px #d8bb7a55;
+}
+
+.progress-track span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffffff80,
+    transparent
+  );
+  animation: progressShine 3s ease-in-out infinite;
+}
+
+@keyframes progressShine {
+  0% { transform: translateX(-100%); }
+  65%, 100% { transform: translateX(120%); }
+}
+
+/* 6. BOUTONS PLUS VIVANTS */
+.primary-button,
+.secondary-button,
+.text-button,
+.nav-item {
+  transition:
+    transform .25s ease,
+    filter .25s ease,
+    color .25s ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.primary-button:active,
+.secondary-button:active {
+  transform: scale(.97);
+}
+
+/* 7. NAVIGATION */
+.nav-item.active {
+  text-shadow: 0 0 12px #d8bb7a55;
+}
+
+.nav-item.active span {
+  filter: drop-shadow(0 0 7px #d8bb7a88);
+}
+
+/* 8. ACCESSIBILITÉ ET TACTILE */
+@media (hover: none) {
+  .artifact-card:not(.locked):hover,
+  .stat-card:hover {
+    transform: none;
+  }
+
+  .artifact-card:not(.locked):hover .artifact-image,
+  .artifact-card:not(.locked):hover .artifact-symbol {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .progress-track span::after {
+    animation: none !important;
+  }
+
+  .artifact-card,
+  .artifact-image,
+  .artifact-symbol,
+  .stat-card,
+  .stat-icon,
+  .primary-button,
+  .secondary-button,
+  .nav-item {
+    transition: none !important;
+  }
+}
