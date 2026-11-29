@@ -179,10 +179,16 @@
 }
 
 .vault-ring {
-  width: 95px;
-  height: 95px;
-  border-width: 2px;
-  animation: vaultPulse 3s ease-in-out infinite;
+  animation: vaultHandlePulse 3s ease-in-out infinite;
+}
+
+@keyframes vaultHandlePulse {
+  0%, 100% {
+    box-shadow: 0 0 15px #d8bb7a44;
+  }
+  50% {
+    box-shadow: 0 0 40px #d8bb7acc;
+  }
 }
 
 .vault-core {
