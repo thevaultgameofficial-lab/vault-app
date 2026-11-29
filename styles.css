@@ -935,7 +935,7 @@ body.portal-transition::after {
 
 
 /* =========================================
-   VAULT — PREMIUM THREE-SPOKE HANDLE 3.4
+   VAULT — THREE SPOKE HANDLE 3.5
 ========================================= */
 
 .vault-ring {
@@ -956,25 +956,27 @@ body.portal-transition::after {
   left: 50%;
   top: 50%;
   width: 6px;
-  height: 38px;
+  height: 36px;
+  margin-left: -3px;
+  margin-top: -36px;
   border-radius: 5px;
   background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
-  transform-origin: center bottom;
+  transform-origin: 50% 100%;
 }
 
 .vault-ring .handle-spoke:nth-child(1) {
-  transform: translate(-50%,-100%) rotate(0deg);
+  transform: rotate(0deg);
 }
 
 .vault-ring .handle-spoke:nth-child(2) {
-  transform: translate(-50%,-100%) rotate(120deg);
+  transform: rotate(120deg);
 }
 
 .vault-ring .handle-spoke:nth-child(3) {
-  transform: translate(-50%,-100%) rotate(240deg);
+  transform: rotate(240deg);
 }
 
-/* Centre */
+/* Moyeu central */
 .vault-ring::before {
   content: "";
   position: absolute;
@@ -1001,3 +1003,7 @@ body.portal-transition::after {
   z-index: 1;
 }
 
+/* Supprimer le V de l'ancien centre */
+.vault-core {
+  display: none !important;
+}
