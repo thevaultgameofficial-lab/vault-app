@@ -544,3 +544,121 @@ body::before {
     transition: none !important;
   }
 }
+
+
+/* =========================================
+   VAULT — PORTAL PAGE TRANSITIONS 1.0
+========================================= */
+
+/* Flash du portail */
+body.portal-transition::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      #d8bb7a35 0%,
+      #a77be825 18%,
+      #6d43a522 38%,
+      transparent 68%
+    );
+
+  animation: portalFlash .65s ease-in-out both;
+}
+
+@keyframes portalFlash {
+  0% {
+    opacity: 0;
+    transform: scale(.65);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* Disparition de l'ancienne page */
+.view.portal-leave {
+  animation: portalLeave .18s ease-in both !important;
+  pointer-events: none;
+}
+
+@keyframes portalLeave {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(.96);
+    filter: blur(5px);
+  }
+}
+
+/* Apparition de la nouvelle page */
+.view.portal-arrive {
+  animation: portalArrive .7s cubic-bezier(.16,1,.3,1) both !important;
+}
+
+@keyframes portalArrive {
+  0% {
+    opacity: 0;
+    transform: scale(1.045) translateY(12px);
+    filter: blur(8px);
+  }
+
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Révélation progressive des éléments */
+.view.portal-arrive .page-intro {
+  animation: portalContent .65s .08s ease both;
+}
+
+.view.portal-arrive .panel {
+  animation: portalContent .6s .12s ease both;
+}
+
+@keyframes portalContent {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respect des préférences système */
+@media (prefers-reduced-motion: reduce) {
+  body.portal-transition::after,
+  .view.portal-leave,
+  .view.portal-arrive,
+  .view.portal-arrive .page-intro,
+  .view.portal-arrive .panel {
+    animation: none !important;
+  }
+}
