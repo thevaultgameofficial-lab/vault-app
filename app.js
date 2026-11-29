@@ -393,7 +393,7 @@ document.getElementById('featuredLock').textContent=has?'✓':'⌑';
 
 function renderChallenge(){
  const done=state.completedDays.includes(todayKey());
- const q=activeQuestion()[language];
+ const q=window.activeQuestion()[language];
  document.getElementById('questionText').textContent=q.q;
  document.getElementById('sequenceRule').textContent=q.rule;
  document.getElementById('answerPrompt').textContent=q.prompt;
@@ -855,6 +855,7 @@ const VAULT_DIFFICULTIES_13={
  normal:{xp:50,fr:"Normal",en:"Normal"},
  hard:{xp:100,fr:"Difficile",en:"Hard"}
 };
+ window.activeQuestion = activeQuestion;
 
 function vaultDifficultyKey13(){
  return todayKey()+"_"+(activeItem()?.id||"original")
