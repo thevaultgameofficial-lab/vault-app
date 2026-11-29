@@ -814,26 +814,6 @@ body.portal-transition::after {
     inset 0 0 15px #d8bb7a30;
 }
 
-/* Roue de poignée — 3 branches propres */
-.vault-ring::before {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 100%;
-  border-radius: 5px;
-  background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
-  transform: rotate(0deg);
-}
-
-.vault-ring::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 100%;
-  border-radius: 5px;
-  background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
-  transform: rotate(120deg);
-}
 /* Boulon supérieur */
 .vault-door i {
   top: 16px;
@@ -955,7 +935,7 @@ body.portal-transition::after {
 
 
 /* =========================================
-   VAULT — PREMIUM THREE-SPOKE HANDLE 3.3
+   VAULT — PREMIUM THREE-SPOKE HANDLE 3.4
 ========================================= */
 
 .vault-ring {
@@ -966,28 +946,35 @@ body.portal-transition::after {
   z-index: 3;
   border: 5px solid #d8bb7a;
   border-radius: 50%;
-
-  /* Trois branches métalliques */
-  background:
-    radial-gradient(circle, #292016 0 17%, transparent 18%),
-    conic-gradient(
-      from -3deg,
-      #f0dca9 0deg 7deg,
-      transparent 7deg 113deg,
-      #f0dca9 113deg 120deg,
-      transparent 120deg 233deg,
-      #f0dca9 233deg 240deg,
-      transparent 240deg 360deg
-    ),
-    radial-gradient(circle, #59472c, #211b13 72%);
-
-  box-shadow:
-    0 0 18px #d8bb7a66,
-    0 0 0 5px #8e754733,
-    inset 0 0 12px #f0dca944;
+  overflow: hidden;
+  animation: vaultPulse 3s ease-in-out infinite;
 }
 
-/* Embout central */
+/* Trois branches */
+.vault-ring .handle-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 38px;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#8e7547,#f0dca9,#8e7547);
+  transform-origin: center bottom;
+}
+
+.vault-ring .handle-spoke:nth-child(1) {
+  transform: translate(-50%,-100%) rotate(0deg);
+}
+
+.vault-ring .handle-spoke:nth-child(2) {
+  transform: translate(-50%,-100%) rotate(120deg);
+}
+
+.vault-ring .handle-spoke:nth-child(3) {
+  transform: translate(-50%,-100%) rotate(240deg);
+}
+
+/* Centre */
 .vault-ring::before {
   content: "";
   position: absolute;
@@ -995,14 +982,15 @@ body.portal-transition::after {
   height: 25px;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   border-radius: 50%;
   border: 3px solid #f0dca9;
-  background: radial-gradient(circle at 35% 30%, #fff0bd, #b18b4e 55%, #302315);
+  background: radial-gradient(circle at 35% 30%,#fff0bd,#b18b4e 55%,#302315);
   box-shadow: 0 0 12px #f0dca988;
+  z-index: 4;
 }
 
-/* Anneau intérieur décoratif */
+/* Anneau intérieur */
 .vault-ring::after {
   content: "";
   position: absolute;
@@ -1010,33 +998,6 @@ body.portal-transition::after {
   border: 1px solid #f0dca977;
   border-radius: 50%;
   pointer-events: none;
+  z-index: 1;
 }
 
-/* Le centre existant ne doit plus masquer le moyeu */
-.vault-core {
-  display: none;
-}
-
-/* Réaction lumineuse */
-@media (hover: hover) {
-  .vault-art:hover .vault-ring {
-    box-shadow:
-      0 0 28px #f0dca9aa,
-      0 0 0 6px #d8bb7a44,
-      inset 0 0 18px #f0dca966;
-    filter: brightness(1.15);
-  }
-}
-
-.vault-ring {
-  overflow: hidden;
-}
-
-.vault-ring::before,
-.vault-ring::after {
-  z-index: 2;
-}
-
-.vault-ring {
-  animation: none !important;
-}
