@@ -4756,3 +4756,352 @@ function ensureNickname() {
   }
 
 })();
+
+/* =========================================================
+   VAULT SUDOKU — MODULE 1.0
+   À coller TOUT À LA FIN de app.js (après le leaderboard VAULT)
+   Dépendances : state, saveState(), render(), todayKey()
+========================================================= */
+(() => {
+  "use strict";
+  if (window.VAULT_SUDOKU) return;
+
+  const DAILY_XP = { easy: 25, normal: 50, hard: 100 };
+  const LABELS = { easy: "Initiation", normal: "Équilibré", hard: "Expert" };
+  const KEY = "vault_mvp_01";
+  const $ = id => document.getElementById(id);
+  const dayKey = () => typeof todayKey === "function"
+    ? todayKey() : new Date().toLocaleDateString("en-CA");
+  const fresh = () => ({
+    games: 0, wins: 0, streak: 0, bestTime: null,
+    bestByDifficulty: {}, totalSeconds: 0, errors: 0,
+    hints: 0, perfectWins: 0, dailyWins: 0,
+    quests: {}, badges: [], titles: []
+  });
+
+  function data() {
+    if (!state.vaultSudoku) state.vaultSudoku = {};
+    const s = state.vaultSudoku;
+    s.stats = Object.assign(fresh(), s.stats || {});
+    s.quests ||= {};
+    s.badges ||= [];
+    s.titles ||= [];
+    return s;
+  }
+  function persist() { saveState(); }
+  function shuffle(a) {
+    for (let i=a.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  const box = i => Math.floor(i/27)*3 + Math.floor((i%9)/3);
+
+  function solveCount(input, limit=2) {
+    const g=input.slice(), rows=Array(9).fill(0), cols=Array(9).fill(0), boxes=Array(9).fill(0);
+    for(let i=0;i<81;i++) if(g[i]) {
+      const bit=1<<g[i], r=Math.floor(i/9), c=i%9, b=box(i);
+      if((rows[r]&bit)||(cols[c]&bit)||(boxes[b]&bit)) return 0;
+      rows[r]|=bit; cols[c]|=bit; boxes[b]|=bit;
+    }
+    let count=0;
+    function visit(){
+      if(count>=limit)return;
+      let best=-1, opts=0, min=10;
+      for(let i=0;i<81;i++) if(!g[i]){
+        const r=Math.floor(i/9),c=i%9,b=box(i);
+        let mask=0x3FE & ~(rows[r]|cols[c]|boxes[b]), n=0;
+        for(let x=mask;x;x&=x-1)n++;
+        if(!n)return;
+        if(n<min){min=n;best=i;opts=mask;if(n===1)break;}
+      }
+      if(best<0){count++;return;}
+      const r=Math.floor(best/9),c=best%9,b=box(best);
+      for(let m=opts;m&&count<limit;m&=m-1){
+        const bit=m&-m, v=31-Math.clz32(bit);
+        g[best]=v;rows[r]|=bit;cols[c]|=bit;boxes[b]|=bit;
+        visit();
+        g[best]=0;rows[r]^=bit;cols[c]^=bit;boxes[b]^=bit;
+      }
+    }
+    visit(); return count;
+  }
+
+  function solvedGrid() {
+    const g=Array(81).fill(0);
+    function fill(){
+      let best=-1, opts=[];
+      for(let i=0;i<81;i++) if(!g[i]){
+        const r=Math.floor(i/9),c=i%9,b=box(i), used=new Set();
+        for(let k=0;k<9;k++){used.add(g[r*9+k]);used.add(g[k*9+c]);}
+        const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+        for(let y=0;y<3;y++)for(let x=0;x<3;x++)used.add(g[(br+y)*9+bc+x]);
+        const cand=[];for(let n=1;n<=9;n++)if(!used.has(n))cand.push(n);
+        if(cand.length<opts.length||best<0){best=i;opts=cand;if(cand.length<=1)break;}
+      }
+      if(best<0)return true;
+      const r=Math.floor(best/9),c=best%9,b=box(best);
+      const used=new Set();
+      for(let k=0;k<9;k++){used.add(g[r*9+k]);used.add(g[k*9+c]);}
+      const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+      for(let y=0;y<3;y++)for(let x=0;x<3;x++)used.add(g[(br+y)*9+bc+x]);
+      const candidates=shuffle(Array.from({length:9},(_,i)=>i+1).filter(n=>!used.has(n)));
+      for(const n of candidates){g[best]=n;if(fill())return true;g[best]=0;}
+      return false;
+    }
+    fill(); return g;
+  }
+
+  function makePuzzle(level) {
+    const solution=solvedGrid(), puzzle=solution.slice();
+    const target={easy:40,normal:34,hard:29}[level];
+    const cells=shuffle(Array.from({length:81},(_,i)=>i));
+    let clues=81;
+    for(const i of cells){
+      if(clues<=target)break;
+      const old=puzzle[i];puzzle[i]=0;
+      if(solveCount(puzzle,2)!==1)puzzle[i]=old;
+      else clues--;
+    }
+    return { puzzle, solution, level, values:puzzle.slice(),
+      notes:Array.from({length:81},()=>[]), selected: -1,
+      startedAt:Date.now(), elapsed:0, errors:0, hints:0,
+      completed:false, rewardClaimed:false, perfect:true };
+  }
+
+  const quests = [
+    {id:"first",icon:"🌱",name:"Première archive",desc:"Terminer 1 grille",goal:1,test:s=>s.wins},
+    {id:"ten",icon:"🔟",name:"L'esprit logique",desc:"Terminer 10 grilles",goal:10,test:s=>s.wins},
+    {id:"fifty",icon:"🏛️",name:"Gardien des chiffres",desc:"Terminer 50 grilles",goal:50,test:s=>s.wins},
+    {id:"perfect",icon:"✨",name:"Sans erreur",desc:"Réussir une grille sans erreur",goal:1,test:s=>s.perfectWins},
+    {id:"expert5",icon:"💜",name:"Épreuve de l'initié",desc:"Réussir 5 grilles expertes",goal:5,test:s=>s.bestByDifficulty.hard?.wins||0},
+    {id:"marathon",icon:"🔥",name:"Inépuisable",desc:"Terminer 10 grilles en une journée",goal:10,test:s=>s.dailyWins}
+  ];
+  const rewards = [
+    {id:"scarab",icon:"🪲",name:"Scarabée des archives",desc:"Terminer 10 grilles",test:s=>s.wins>=10},
+    {id:"oracle",icon:"🔮",name:"Oracle des 81 cases",desc:"Terminer 50 grilles",test:s=>s.wins>=50},
+    {id:"feather",icon:"🪶",name:"Plume infaillible",desc:"Réussir une grille sans erreur ni indice",test:s=>s.perfectWins>=1}
+  ];
+
+  function refreshAchievements() {
+    const s=data().stats, q=data().quests, badges=data().badges;
+    quests.forEach(x=>{
+      if((x.test(s)||0)>=x.goal) q[x.id]=true;
+    });
+    rewards.forEach(x=>{
+      if(x.test(s)&&!badges.includes(x.id))badges.push(x.id);
+    });
+    if(s.wins>=50&&!data().titles.includes("Maître des 81 cases"))
+      data().titles.push("Maître des 81 cases");
+    persist();
+  }
+
+  function fmt(sec) {
+    sec=Math.max(0,Math.floor(sec||0));
+    return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+  }
+  function notify(msg) {
+    if(typeof showToast==="function")showToast(msg);
+    else alert(msg);
+  }
+  function dailyAvailable() { return data().lastXpDay!==dayKey(); }
+  function currentReward() {
+    const g=data().current;
+    return g ? Math.max(0,DAILY_XP[g.level]-(g.hints*5)) : 0;
+  }
+  function saveGame(){persist();}
+  function startGame(level) {
+    const old=data().current;
+    if(old&&!old.completed&&old.values.some((v,i)=>v!==old.puzzle[i]) &&
+       !confirm("Abandonner la grille en cours ?")) return;
+    data().current=makePuzzle(level||"normal");
+    data().stats.games++;
+    saveGame(); renderGame();
+  }
+  function chooseCell(i) {
+    const g=data().current;if(!g||g.completed||g.puzzle[i])return;
+    g.selected=i;renderGame();
+  }
+  function enterNumber(n) {
+    const g=data().current;if(!g||g.completed||g.selected<0)return;
+    const i=g.selected;if(g.puzzle[i])return;
+    if(g.noteMode){
+      const a=g.notes[i],p=a.indexOf(n);if(p>=0)a.splice(p,1);else a.push(n);
+    } else {
+      g.values[i]=n;g.notes[i]=[];
+      if(n!==g.solution[i]){g.errors++;g.perfect=false;}
+      if(g.values.every((v,j)=>v===g.solution[j]))finishGame();
+    }
+    saveGame();renderGame();
+  }
+  function erase() {
+    const g=data().current;if(!g||g.selected<0||g.completed)return;
+    const i=g.selected;if(g.puzzle[i])return;
+    g.values[i]=0;g.notes[i]=[];saveGame();renderGame();
+  }
+  function hint() {
+    const g=data().current;if(!g||g.selected<0||g.completed)return;
+    const i=g.selected;if(g.puzzle[i])return;
+    g.values[i]=g.solution[i];g.notes[i]=[];g.hints++;g.perfect=false;
+    saveGame();renderGame();
+  }
+
+   function verify() {
+    const g=data().current;if(!g)return;
+    const wrong=g.values.reduce((n,v,i)=>n+(v&&v!==g.solution[i]?1:0),0);
+    const empty=g.values.filter(v=>!v).length;
+    if(empty){notify(`${empty} case(s) restante(s).`);return;}
+    if(wrong){notify(`${wrong} erreur(s) à corriger.`);return;}
+    finishGame();
+  }
+  async function finishGame() {
+    const g=data().current;if(!g||g.completed)return;
+    g.completed=true;g.elapsed=Math.floor((Date.now()-g.startedAt)/1000);
+    const s=data().stats;s.wins++;s.streak++;
+    s.totalSeconds+=g.elapsed;s.errors+=g.errors;s.hints+=g.hints;
+    if(!s.bestTime||g.elapsed<s.bestTime)s.bestTime=g.elapsed;
+    s.bestByDifficulty[g.level] ||= {wins:0,bestTime:null};
+    const b=s.bestByDifficulty[g.level];b.wins++;
+    if(!b.bestTime||g.elapsed<b.bestTime)b.bestTime=g.elapsed;
+    if(g.perfect&&g.hints===0)s.perfectWins++;
+    if(s.lastWinDay!==dayKey())s.dailyWins=0;
+    s.dailyWins++;s.lastWinDay=dayKey();
+    let earned=0;
+    if(dailyAvailable()){
+      earned=currentReward();
+      state.xp=(Number(state.xp)||0)+earned;
+      data().lastXpDay=dayKey();g.rewardClaimed=true;
+    }
+    refreshAchievements();saveGame();
+    if(typeof render==="function")render();
+    renderGame();
+    notify(earned?`Archive validée : +${earned} XP !`:"Archive validée ! Tes points Sudoku sont enregistrés.");
+    try {
+      const api=window.VAULT_SUDOKU;
+      if(api&&api.publish)await api.publish();
+      if(window.VAULT_LEADERBOARD?.publish)await window.VAULT_LEADERBOARD.publish();
+    } catch(e){console.warn("VAULT leaderboard sync:",e);}
+  }
+
+  function gridHTML(g) {
+    return `<div class="vs-grid" role="grid" aria-label="Grille Sudoku">${g.values.map((v,i)=>{
+      const fixed=!!g.puzzle[i],selected=g.selected===i;
+      const wrong=v&&v!==g.solution[i];
+      const same=g.selected>=0&&v&&v===g.values[g.selected];
+      const notes=(g.notes[i]||[]).sort().map(n=>`<i>${n}</i>`).join("");
+      return `<button class="vs-cell ${fixed?"fixed":""} ${selected?"selected":""} ${wrong?"wrong":""} ${same?"same":""} ${i%3===2&&i%9!==8?"block-right":""} ${Math.floor(i/9)%3===2&&i<72?"block-bottom":""}" data-cell="${i}" aria-label="Case ${i+1}, ${v||"vide"}">${v||`<span class="vs-notes">${notes}</span>`}</button>`;
+    }).join("")}</div>`;
+  }
+  function renderGame() {
+    const host=$("sudokuContent");if(!host)return;
+    const d=data(),g=d.current,s=d.stats;
+    const level=g?.level||"normal",available=dailyAvailable();
+    const xp=available?(g?currentReward():DAILY_XP[level]):0;
+    const questHTML=quests.map(q=>`<div class="vs-quest ${d.quests[q.id]?"unlocked":""}"><span>${q.icon}</span><div><b>${q.name}</b><small>${q.desc}</small></div><strong>${d.quests[q.id]?"✓":`${Math.min(q.test(s)||0,q.goal)}/${q.goal}`}</strong></div>`).join("");
+    const badgesHTML=rewards.map(r=>`<div class="vs-badge ${d.badges.includes(r.id)?"unlocked":""}"><span>${r.icon}</span><div><b>${r.name}</b><small>${r.desc}</small></div></div>`).join("");
+    const rankingHTML=`<div class="vs-ranking"><h3>🏆 Classement Sudoku</h3><p class="vs-muted">Classement séparé du classement général VAULT.</p><div id="vs-ranking-list">Chargement du classement…</div><button class="vs-btn" id="vs-refresh-rank">Actualiser</button></div>`;
+    host.innerHTML=`
+      <div class="vs-topline"><span>✦ LES ARCHIVES DE L'ESPRIT ✦</span><span class="vs-xp">${available?"XP DU JOUR DISPONIBLE":"XP DU JOUR RÉCUPÉRÉE"}</span></div>
+      <div class="vs-layout">
+        <section class="vs-main">
+          <div class="vs-difficulties">${Object.keys(DAILY_XP).map(k=>`<button data-level="${k}" class="${level===k?"active":""}">${LABELS[k]} <small>${DAILY_XP[k]} XP</small></button>`).join("")}</div>
+          ${g?`<div class="vs-game-head"><span>🪶 ${LABELS[level]}</span><span id="vs-timer">${fmt(g.elapsed+Math.floor((Date.now()-g.startedAt)/1000))}</span></div>${gridHTML(g)}
+          <div class="vs-numbers">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-num="${n}">${n}</button>`).join("")}</div>
+          <div class="vs-tools"><button id="vs-notes" class="${g.noteMode?"active":""}">🪶 Notes</button><button id="vs-erase">⌫ Effacer</button><button id="vs-hint">✧ Indice</button><button id="vs-verify">Vérifier</button></div>
+          <div class="vs-bottom"><span>Récompense : <b>${available?xp+" XP":"déjà obtenue aujourd'hui"}</b></span><button id="vs-new" class="vs-btn">Nouvelle grille</button></div>
+          ${g.completed?`<div class="vs-success">✦ ARCHIVE RESTAURÉE ✦<p>${g.rewardClaimed?"Récompense quotidienne attribuée.":"Aucune XP supplémentaire aujourd'hui."}</p></div>`:""}`:
+          `<div class="vs-empty"><div>🪶</div><h2>Le sanctuaire vous attend</h2><p>Choisissez votre niveau et commencez une nouvelle archive.</p><button id="vs-new" class="vs-btn">Générer une grille</button></div>`}
+        </section>
+        <aside class="vs-side">
+          <div class="vs-stat"><small>GRILLES RÉUSSIES</small><strong>${s.wins}</strong></div>
+          <div class="vs-stat"><small>MEILLEUR TEMPS</small><strong>${s.bestTime?fmt(s.bestTime):"--:--"}</strong></div>
+          <div class="vs-stat"><small>SANS ERREUR</small><strong>${s.perfectWins}</strong></div>
+          <div class="vs-stat"><small>SÉRIE DE VICTOIRES</small><strong>${s.streak}</strong></div>
+          <div class="vs-side-reward"><span>✧</span><b>${available?"Une récompense XP vous attend":"Récompense quotidienne récupérée"}</b><small>Les parties suivantes continuent de faire progresser votre rang Sudoku.</small></div>
+        </aside>
+      </div>
+      <div class="vs-panels"><section><h3>📜 Quêtes Sudoku</h3>${questHTML}</section><section><h3>🏅 Reliques & titres Sudoku</h3>${badgesHTML}<div class="vs-title">${d.titles.length?d.titles.join(" · "):"Aucun titre débloqué pour le moment"}</div></section></div>
+      ${rankingHTML}`;
+    host.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>startGame(b.dataset.level));
+    host.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>chooseCell(+b.dataset.cell));
+    host.querySelectorAll("[data-num]").forEach(b=>b.onclick=()=>enterNumber(+b.dataset.num));
+    if($("vs-new"))$("vs-new").onclick=()=>startGame(level);
+    if($("vs-erase"))$("vs-erase").onclick=erase;
+    if($("vs-hint"))$("vs-hint").onclick=hint;
+    if($("vs-verify"))$("vs-verify").onclick=verify;
+    if($("vs-notes"))$("vs-notes").onclick=()=>{g.noteMode=!g.noteMode;renderGame();};
+    if($("vs-refresh-rank"))$("vs-refresh-rank").onclick=loadRanking;
+    loadRanking();
+    clearInterval(timer);timer=setInterval(()=>{
+      const el=$("vs-timer"),cur=data().current;
+      if(el&&cur&&!cur.completed)el.textContent=fmt(cur.elapsed+Math.floor((Date.now()-cur.startedAt)/1000));
+    },1000);
+  }
+  let timer=null;
+
+   async function loadRanking() {
+    const host=$("vs-ranking-list");if(!host)return;
+    const client=window.VAULT_LEADERBOARD?.client;
+    if(!client){host.textContent="Classement en attente de connexion.";return;}
+    try{
+      const {data:rows,error}=await client.from("vault_sudoku_leaderboard")
+        .select("player_id,nickname,score,wins,best_time,perfect_wins")
+        .order("score",{ascending:false}).order("best_time",{ascending:true}).limit(50);
+      if(error)throw error;
+      const uid=window.VAULT_LEADERBOARD?.userId;
+      host.innerHTML=rows.length?rows.map((r,i)=>`<div class="vs-rank-row ${r.player_id===uid?"you":""}"><b>#${i+1}</b><span>${escapeHTML(r.nickname||"Archiviste")}</span><strong>${r.score||0} pts</strong><small>${r.wins||0} victoires</small></div>`).join(""):"Soyez le premier à inscrire votre nom.";
+    }catch(e){host.textContent="Classement indisponible pour le moment.";console.warn(e);}
+  }
+  function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+  async function publish() {
+    const lb=window.VAULT_LEADERBOARD;if(!lb?.client||!lb.userId)return;
+    const s=data().stats, nickname=(state.profileName||localStorage.getItem("vault_leaderboard_nickname")||"Archiviste").slice(0,24);
+    const score=s.wins*100+s.perfectWins*40+(s.bestByDifficulty.hard?.wins||0)*25;
+    const best=s.bestTime||null;
+    const {error}=await lb.client.from("vault_sudoku_leaderboard").upsert({
+      player_id:lb.userId,nickname,score,wins:s.wins,best_time:best,
+      perfect_wins:s.perfectWins,games:s.games,updated_at:new Date().toISOString()
+    },{onConflict:"player_id"});
+    if(error)throw error;
+  }
+
+  function attachProfile() {
+    const profile=$("profileView");if(!profile)return;
+    let panel=$("vaultSudokuProfile");
+    if(!panel){panel=document.createElement("section");panel.id="vaultSudokuProfile";panel.className="vs-profile-panel";profile.appendChild(panel);}
+    const d=data(),s=d.stats;
+    const html=`<h3>🪶 Héritage Sudoku</h3><div class="vs-profile-stats"><span><b>${s.wins}</b> grilles</span><span><b>${s.perfectWins}</b> parfaites</span><span><b>${s.bestTime?fmt(s.bestTime):"--:--"}</b> record</span></div><p><b>Reliques :</b> ${d.badges.length?d.badges.map(id=>rewards.find(r=>r.id===id)?.icon||"✦").join(" "):"À découvrir"}</p><p><b>Titres :</b> ${d.titles.join(" · ")||"Aucun"}</p>`;
+    if(panel.innerHTML!==html) panel.innerHTML=html;
+  }
+
+  function init() {
+    const view=$("sudokuView");
+    if(!view||!$("sudokuContent"))return;
+    const originalGo=window.go;
+    if(typeof originalGo==="function"&&!window.__vaultSudokuGoWrapped){
+      window.go=function(tab){originalGo.apply(this,arguments);if(tab==="sudoku")setTimeout(renderGame,0);if(tab==="profile")setTimeout(attachProfile,0);};
+      window.__vaultSudokuGoWrapped=true;
+    }
+    document.addEventListener("keydown",e=>{
+      if(!$("sudokuView")?.classList.contains("active"))return;
+      if(/^[1-9]$/.test(e.key)){enterNumber(+e.key);}
+      else if(e.key==="Backspace"||e.key==="Delete")erase();
+      else if(e.key.startsWith("Arrow")){
+        const g=data().current;if(!g||g.selected<0)return;
+        let i=g.selected,r=Math.floor(i/9),c=i%9;
+        if(e.key==="ArrowLeft")c=(c+8)%9;
+        if(e.key==="ArrowRight")c=(c+1)%9;
+        if(e.key==="ArrowUp")r=(r+8)%9;
+        if(e.key==="ArrowDown")r=(r+1)%9;
+        let next=r*9+c;if(g.puzzle[next])return;chooseCell(next);
+      }
+    });
+    const observer=new MutationObserver(()=>{if($("profileView")?.classList.contains("active"))attachProfile();});
+    observer.observe(document.body,{childList:true,subtree:true});
+    renderGame();attachProfile();
+    window.VAULT_SUDOKU={publish,refresh:renderGame,stats:()=>data().stats};
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+  else init();
+})();
