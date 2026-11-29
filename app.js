@@ -455,40 +455,74 @@ function showToast(message){
 }
 
 
-function go(tab){
- const current=document.querySelector('.view.active');
- const target=document.getElementById(`${tab}View`);
 
- if(!target || current===target || go._busy)return;
+/* =========================================
+   VAULT — CINEMATIC NAVIGATION 4.0
+========================================= */
 
- go._busy=true;
+function go(tab) {
+  const current = document.querySelector('.view.active');
+  const target = document.getElementById(`${tab}View`);
 
- document.body.classList.add('portal-transition');
+  if (!target || current === target || go._busy) return;
 
- if(current){
-  current.classList.add('portal-leave');
- }
+  go._busy = true;
 
- setTimeout(()=>{
-  document.querySelectorAll('.view').forEach(v=>{
-   v.classList.remove('active','portal-leave','portal-arrive');
-  });
+  // Récupération du coffre original
+  const originalDoor = document.querySelector('.vault-door');
 
-  target.classList.add('active','portal-arrive');
+  // Création de l'écran cinématique
+  const stage = document.createElement('div');
+  stage.className = 'vault-transition-stage';
 
-  document.querySelectorAll('.nav-item').forEach(b=>{
-   b.classList.toggle('active',b.dataset.tab===tab);
-  });
+  if (originalDoor) {
+    const door = originalDoor.cloneNode(true);
 
-  window.scrollTo({top:0,behavior:'smooth'});
+    door.classList.add('vault-transition-door');
+    door.style.transform = '';
+    door.style.animation = '';
 
-  setTimeout(()=>{
-   target.classList.remove('portal-arrive');
-   document.body.classList.remove('portal-transition');
-   go._busy=false;
-  },700);
+    stage.appendChild(door);
+  }
 
- },180);
+  document.body.appendChild(stage);
+
+  // Lancement du zoom après ouverture
+  setTimeout(() => {
+    stage.classList.add('vault-zoom');
+  }, 1850);
+
+  // Changement de page pendant le zoom
+  setTimeout(() => {
+
+    document.querySelectorAll('.view').forEach(view => {
+      view.classList.remove(
+        'active',
+        'portal-leave',
+        'portal-arrive',
+        'vault-page-arrive'
+      );
+    });
+
+    target.classList.add('active', 'vault-page-arrive');
+
+    document.querySelectorAll('.nav-item').forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.dataset.tab === tab
+      );
+    });
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+  }, 2200);
+
+  // Fin de la séquence
+  setTimeout(() => {
+    stage.remove();
+    target.classList.remove('vault-page-arrive');
+    go._busy = false;
+  }, 2850);
 }
 
 
