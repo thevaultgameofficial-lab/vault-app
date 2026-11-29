@@ -1136,3 +1136,46 @@ body.portal-transition::after {
     animation-duration: .01ms !important;
   }
 }
+
+.vs-empty { text-align:center;padding:45px 10px;border:1px dashed #a7834e66;border-radius:12px;background:radial-gradient(ellipse,#65438b22,transparent 70%); }
+.vs-empty>div { font-size:45px;filter:drop-shadow(0 0 12px #a87ee8); }
+.vs-empty h2 { font:700 19px 'Cinzel Decorative',serif;color:#e7d09e; }
+.vs-empty p,.vs-muted { color:#a99db5;font-size:11px; }
+.vs-success { text-align:center;margin:15px auto 0;padding:14px;border:1px solid #d5b66d88;border-radius:10px;color:#f1d89c;background:#9c78301a;font:700 12px 'Cinzel',serif; }
+.vs-success p { font:11px 'DM Sans',sans-serif;color:#cbbce0; }
+.vs-panels { display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:24px; }
+.vs-panels>section,.vs-ranking { border:1px solid #95764f55;border-radius:12px;padding:15px;background:#17121fbb; }
+.vs-panels h3,.vs-ranking h3 { color:#e4c98f;font-size:13px;margin:0 0 12px; }
+.vs-quest,.vs-badge { display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #ffffff10; }
+.vs-quest>span,.vs-badge>span { font-size:21px; }
+.vs-quest div,.vs-badge div { flex:1;min-width:0; }
+.vs-quest b,.vs-badge b { display:block;font-size:10px;color:#e5d7ed; }
+.vs-quest small,.vs-badge small { display:block;font-size:9px;color:#9e91aa;margin-top:2px; }
+.vs-quest strong { font-size:10px;color:#c5a1ff; }
+.vs-quest:not(.unlocked),.vs-badge:not(.unlocked) { opacity:.62; }
+.vs-quest.unlocked,.vs-badge.unlocked { opacity:1; }
+.vs-title { margin-top:12px;color:#d9bd82;font:600 10px 'Cinzel',serif; }
+.vs-ranking { margin-top:14px; }
+#vs-ranking-list { display:grid;gap:5px;margin:10px 0; }
+.vs-rank-row { display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:7px;background:#ffffff08;font-size:10px; }
+.vs-rank-row b { color:#d5b66e; }.vs-rank-row strong { color:#e8d29d; }.vs-rank-row small { grid-column:2/4;color:#9c91a9; }
+.vs-rank-row.you { outline:1px solid #a88add; background:#7952a322; }
+.vs-profile-panel { margin-top:20px;padding:16px;border:1px solid #a9874d66;border-radius:12px;background:linear-gradient(145deg,#21172f,#121019); }
+.vs-profile-panel h3 { color:#e4c98f;font-size:14px; }
+.vs-profile-stats { display:flex;flex-wrap:wrap;gap:16px;color:#b6a7c7;font-size:10px; }
+.vs-profile-stats b { color:#f0dba9;font:700 18px 'Cinzel',serif;display:block; }
+.vs-profile-panel p { color:#c5b7d1;font-size:10px; }
+@media(max-width:680px) {
+  .vs-layout { grid-template-columns:1fr; }
+  .vs-side { display:grid;grid-template-columns:repeat(2,1fr); }
+  .vs-side-reward { grid-column:1/-1;margin:0; }
+  .vs-panels { grid-template-columns:1fr; }
+}
+@media(max-width:420px) {
+  .vs-topline { font-size:8px; }
+  .vs-difficulties button { font-size:9px;padding:8px 3px; }
+  .vs-tools { grid-template-columns:repeat(2,1fr); }
+  .vs-cell { font-size:clamp(11px,4vw,17px); }
+  .vs-notes { font-size:6px; }
+  .vs-bottom { align-items:flex-start;flex-direction:column; }
+}
