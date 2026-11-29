@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,177 +6,593 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101114">
   <meta name="description" content="VAULT — collect artifacts, complete challenges, build your legacy.">
+
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/logo1.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
+
   <title>VAULT — Build your legacy</title>
 </head>
+
 <body>
+
   <div class="app-shell">
+
+    <!-- =========================================
+         BARRE SUPÉRIEURE
+    ========================================== -->
+
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="VAULT home"><span class="brand-mark">V</span><span>VAULT</span></a>
+
+      <a class="brand" href="#home" aria-label="VAULT home">
+        <span class="brand-mark">V</span>
+        <span>VAULT</span>
+      </a>
+
       <div class="top-actions">
         <span class="level-chip" id="levelChip">LEVEL 1</span>
         <button class="icon-button" id="languageButton" aria-label="Switch language">FR</button>
       </div>
+
     </header>
 
+
     <main>
+
+      <!-- =========================================
+           ÉCRAN D'ACCUEIL
+      ========================================== -->
+
       <section class="view active" id="homeView">
+
         <div class="hero panel">
+
           <div class="hero-copy">
-            <p class="eyebrow" data-i18n="season">SEASON 01 · THE FIRST ARCHIVE</p>
-            <h1 data-i18n="heroTitle">Your legacy<br><em>starts here.</em></h1>
-            <p class="muted" data-i18n="heroText">Discover artifacts. Master challenges. Build a collection worth remembering.</p>
-            <button class="primary-button" data-go="challenge" data-i18n="startChallenge">Start today's challenge <span>↗</span></button>
+
+            <p class="eyebrow" data-i18n="season">
+              SEASON 01 · THE FIRST ARCHIVE
+            </p>
+
+            <h1 data-i18n="heroTitle">
+              Your legacy<br><em>starts here.</em>
+            </h1>
+
+            <p class="muted" data-i18n="heroText">
+              Discover artifacts. Master challenges. Build a collection worth remembering.
+            </p>
+
+            <button class="primary-button" data-go="challenge" data-i18n="startChallenge">
+              Start today's challenge <span>↗</span>
+            </button>
+
           </div>
-          <div class="vault-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="vault-door"><div class="vault-ring">
-  <span class="handle-spoke"></span>
-  <span class="handle-spoke"></span>
-  <span class="handle-spoke"></span>
-</div><div class="vault-core">V</div></div><span class="art-caption">EST. MMXXVI</span></div>
+
+          <div class="vault-art" aria-hidden="true">
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+
+            <div class="vault-door">
+
+              <div class="vault-ring">
+                <span class="handle-spoke"></span>
+                <span class="handle-spoke"></span>
+                <span class="handle-spoke"></span>
+              </div>
+
+              <div class="vault-core">V</div>
+
+            </div>
+
+            <span class="art-caption">EST. MMXXVI</span>
+
+          </div>
+
         </div>
 
-        <div class="section-heading"><div><p class="eyebrow" data-i18n="overview">OVERVIEW</p><h2 data-i18n="yourProgress">Your progress</h2></div><span class="muted small" id="streakLabel">0 challenges completed</span></div>
+
+        <!-- PROGRESSION -->
+
+        <div class="section-heading">
+
+          <div>
+            <p class="eyebrow" data-i18n="overview">OVERVIEW</p>
+            <h2 data-i18n="yourProgress">Your progress</h2>
+          </div>
+
+          <span class="muted small" id="streakLabel">
+            0 challenges completed
+          </span>
+
+        </div>
+
+
         <div class="stats-grid">
-          <article class="stat-card panel"><span class="stat-icon">✧</span><span class="stat-value" id="xpValue">0</span><span class="stat-label">XP</span></article>
-          <article class="stat-card panel"><span class="stat-icon">◇</span><span class="stat-value" id="artifactValue">0/10</span><span class="stat-label" data-i18n="artifacts">ARTIFACTS</span></article>
-          <article class="stat-card panel"><span class="stat-icon">⌁</span><span class="stat-value" id="collectionValue">0%</span><span class="stat-label" data-i18n="complete">COMPLETE</span></article>
+
+          <article class="stat-card panel">
+            <span class="stat-icon">✧</span>
+            <span class="stat-value" id="xpValue">0</span>
+            <span class="stat-label">XP</span>
+          </article>
+
+          <article class="stat-card panel">
+            <span class="stat-icon">◇</span>
+            <span class="stat-value" id="artifactValue">0/10</span>
+            <span class="stat-label" data-i18n="artifacts">ARTIFACTS</span>
+          </article>
+
+          <article class="stat-card panel">
+            <span class="stat-icon">⌁</span>
+            <span class="stat-value" id="collectionValue">0%</span>
+            <span class="stat-label" data-i18n="complete">COMPLETE</span>
+          </article>
+
         </div>
 
-        <div class="section-heading"><div><p class="eyebrow" data-i18n="featured">FEATURED</p><h2 data-i18n="featuredArtifact">Featured artifact</h2></div><button class="text-button" data-go="collection" data-i18n="viewAll">View all ↗</button></div>
-        <article class="featured-card panel"><img class="featured-artifact-image" id="featuredImage" src="./images/compass3.png" alt="Featured artifact"><div class="featured-info"><p class="muted" data-i18n="featuredDescription">A relic said to point toward forgotten places.</p></div><span class="lock-mark" id="featuredLock">⌑</span></article>
+
+        <!-- OBJET MIS EN AVANT -->
+
+        <div class="section-heading">
+
+          <div>
+            <p class="eyebrow" data-i18n="featured">FEATURED</p>
+            <h2 data-i18n="featuredArtifact">Featured artifact</h2>
+          </div>
+
+          <button class="text-button" data-go="collection" data-i18n="viewAll">
+            View all ↗
+          </button>
+
+        </div>
+
+
+        <article class="featured-card panel">
+
+          <img
+            class="featured-artifact-image"
+            id="featuredImage"
+            src="./images/compass3.png"
+            alt="Featured artifact"
+          >
+
+          <div class="featured-info">
+            <p class="muted" data-i18n="featuredDescription">
+              A relic said to point toward forgotten places.
+            </p>
+          </div>
+
+          <span class="lock-mark" id="featuredLock">⌑</span>
+
+        </article>
+
       </section>
+
+
+
+      <!-- =========================================
+           ÉCRAN DE LA COLLECTION
+      ========================================== -->
 
       <section class="view" id="collectionView">
-        <div class="page-intro"><p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p><h1 data-i18n="collectionTitle">Your collection</h1><p class="muted" data-i18n="collectionText">Ten artifacts. One archive. Every discovery is earned.</p></div>
-        <div class="collection-progress panel"><div class="progress-top"><span data-i18n="archiveProgress">ARCHIVE PROGRESS</span><strong id="collectionProgressText">0 / 10</strong></div><div class="progress-track"><span id="collectionProgressBar"></span></div></div>
+
+        <div class="page-intro">
+
+          <p class="eyebrow" data-i18n="theArchive">THE ARCHIVE</p>
+
+          <h1 data-i18n="collectionTitle">Your collection</h1>
+
+          <p class="muted" data-i18n="collectionText">
+            Ten artifacts. One archive. Every discovery is earned.
+          </p>
+
+        </div>
+
+
+        <div class="collection-progress panel">
+
+          <div class="progress-top">
+            <span data-i18n="archiveProgress">ARCHIVE PROGRESS</span>
+            <strong id="collectionProgressText">0 / 10</strong>
+          </div>
+
+          <div class="progress-track">
+            <span id="collectionProgressBar"></span>
+          </div>
+
+        </div>
+
+
         <div class="artifact-grid" id="artifactGrid"></div>
+
       </section>
 
-      
-
-<div class="vault-game-selection">
-
-  <button class="vault-game-card vault-riddle-card" data-go="dailyChallenge">
-    <div class="vault-game-image riddle-image">
-      <span class="vault-game-symbol">✧</span>
-      <span class="vault-game-tag">ÉPREUVE QUOTIDIENNE</span>
-    </div>
-
-    <div class="vault-game-info">
-      <span class="vault-game-number">01 · L'ÉNIGME</span>
-      <h3>Le Savoir oublié</h3>
-      <p>
-        Décryptez les mystères, trouvez la bonne réponse
-        et prouvez votre perspicacité.
-      </p>
-      <span class="vault-game-action">ENTRER DANS L'ÉPREUVE <span>→</span></span>
-    </div>
-  </button>
-
-  <button class="vault-game-card vault-sudoku-card" data-go="sudoku">
-    <div class="vault-game-image sudoku-image">
-      <span class="vault-game-symbol">⌘</span>
-      <span class="vault-game-tag">LOGIQUE & RÉFLEXION</span>
-    </div>
-
-    <div class="vault-game-info">
-      <span class="vault-game-number">02 · LE DÉFI</span>
-      <h3>Sudoku VAULT</h3>
-      <p>
-        Résolvez les grilles anciennes, maîtrisez les chiffres
-        et remportez des récompenses.
-      </p>
-      <span class="vault-game-action">OUVRIR LE SUDOKU <span>→</span></span>
-    </div>
-  </button>
-
-</div>
 
 
-<!-- ÉCRAN DE L'ÉNIGME QUOTIDIENNE -->
-<section class="view" id="dailyChallengeView">
-  <div class="page-intro">
-    <button class="text-button" data-go="challenge">← Retour aux épreuves</button>
-    <p class="eyebrow">ÉPREUVE QUOTIDIENNE</p>
-    <h1>Énigme du jour</h1>
-    <p class="muted">Une seule validation quotidienne.</p>
-  </div>
+      <!-- =========================================
+           ÉCRAN DES ACTIVITÉS / DÉFIS
+      ========================================== -->
 
-  <article class="challenge-card panel">
-    <div class="challenge-top">
-      <span class="challenge-type" data-i18n="logicTrial">LOGIC TRIAL</span>
-      <span class="xp-reward">25 · 50 · 100 XP</span>
-    </div>
+      <section class="view" id="challengeView">
 
-    <div class="puzzle-symbol">⌘</div>
-    <p class="eyebrow" data-i18n="yourQuestion">YOUR QUESTION</p>
+        <div class="page-intro">
 
-    <h2 id="questionText">Which number comes next?</h2>
-    <p class="sequence-rule" id="sequenceRule"></p>
+          <p class="eyebrow">VAULT ACTIVITIES</p>
 
-    <div class="number-sequence" id="numberSequence"></div>
+          <h1>Les épreuves</h1>
 
-    <p class="answer-prompt" id="answerPrompt"></p>
-    <div class="answer-grid" id="answerGrid"></div>
+          <p class="muted">
+            Choisissez votre prochaine expérience.
+          </p>
 
-    <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
 
-    <button class="primary-button full-width" id="submitAnswer" data-i18n="checkAnswer">
-      Check answer
-    </button>
 
-    <p class="small muted challenge-foot" id="challengeFoot"></p>
-  </article>
-  <p class="small muted centered" data-i18n="fairPlay">
-    Fair play: the answer and reward are fixed.
-  </p>
-</section>
+        <!-- SÉLECTION DES ACTIVITÉS -->
 
-<!-- ÉCRAN DU SUDOKU -->
-<section class="view" id="sudokuView">
-  <div class="page-intro">
-    <button class="text-button" data-go="challenge">← Retour aux épreuves</button>
-    <p class="eyebrow">VAULT · LOGIC GAME</p>
-    <h1>Sudoku</h1>
-    <p class="muted">
-      Chaque grille résolue vous rapporte de l'expérience.
-    </p>
-  </div>
+        <div class="vault-game-selection">
 
-  <article class="panel sudoku-card">
-    <div class="challenge-top">
-      <span class="challenge-type">SUDOKU VAULT</span>
-      <span class="xp-reward" id="sudokuReward">XP À GAGNER</span>
-    </div>
 
-    <div id="sudokuContent">
-      <p class="muted centered">
-        Votre espace Sudoku sera bientôt disponible.
-      </p>
-    </div>
-  </article>
-</section>
+          <!-- CARTE 01 : ÉNIGME -->
 
+          <button
+            class="vault-game-card vault-riddle-card"
+            data-go="dailyChallenge"
+          >
+
+            <div class="vault-game-image riddle-image">
+
+              <span class="vault-game-tag">
+                ÉPREUVE QUOTIDIENNE
+              </span>
+
+              <span class="vault-game-symbol">✧</span>
+
+            </div>
+
+
+            <div class="vault-game-info">
+
+              <span class="vault-game-number">
+                01 · L'ÉNIGME
+              </span>
+
+              <h3>L'énigme du jour</h3>
+
+              <p>
+                Une énigme unique. Trois difficultés.
+                Faites appel à votre logique et votre savoir.
+              </p>
+
+              <div class="vault-game-reward">
+                25 · 50 · 100 XP
+              </div>
+
+              <span class="vault-game-action">
+                ACCÉDER À L'ÉPREUVE →
+              </span>
+
+            </div>
+
+          </button>
+
+
+
+          <!-- CARTE 02 : SUDOKU -->
+
+          <button
+            class="vault-game-card vault-sudoku-card"
+            data-go="sudoku"
+          >
+
+            <div class="vault-game-image sudoku-image">
+
+              <span class="vault-game-tag">
+                LOGIQUE & RÉFLEXION
+              </span>
+
+              <span class="vault-game-symbol">⌘</span>
+
+            </div>
+
+
+            <div class="vault-game-info">
+
+              <span class="vault-game-number">
+                02 · LE DÉFI
+              </span>
+
+              <h3>Sudoku VAULT</h3>
+
+              <p>
+                Résolvez des grilles, améliorez vos performances
+                et grimpez dans le classement Sudoku.
+              </p>
+
+              <div class="vault-game-reward">
+                PARTIES ILLIMITÉES
+              </div>
+
+              <span class="vault-game-action">
+                JOUER AU SUDOKU →
+              </span>
+
+            </div>
+
+          </button>
+
+
+        </div>
+
+      </section>
+
+
+
+      <!-- =========================================
+           ÉCRAN DE L'ÉNIGME QUOTIDIENNE
+      ========================================== -->
+
+      <section class="view" id="dailyChallengeView">
+
+        <div class="page-intro">
+
+          <button class="text-button" data-go="challenge">
+            ← Retour aux épreuves
+          </button>
+
+          <p class="eyebrow">ÉPREUVE QUOTIDIENNE</p>
+
+          <h1>Énigme du jour</h1>
+
+          <p class="muted">
+            Une seule validation quotidienne.
+          </p>
+
+        </div>
+
+
+        <article class="challenge-card panel">
+
+          <div class="challenge-top">
+
+            <span class="challenge-type" data-i18n="logicTrial">
+              LOGIC TRIAL
+            </span>
+
+            <span class="xp-reward">
+              25 · 50 · 100 XP
+            </span>
+
+          </div>
+
+
+          <div class="puzzle-symbol">⌘</div>
+
+          <p class="eyebrow" data-i18n="yourQuestion">
+            YOUR QUESTION
+          </p>
+
+          <h2 id="questionText">
+            Which number comes next?
+          </h2>
+
+          <p class="sequence-rule" id="sequenceRule"></p>
+
+          <div class="number-sequence" id="numberSequence"></div>
+
+          <p class="answer-prompt" id="answerPrompt"></p>
+
+          <div class="answer-grid" id="answerGrid"></div>
+
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+
+          <button
+            class="primary-button full-width"
+            id="submitAnswer"
+            data-i18n="checkAnswer"
+          >
+            Check answer
+          </button>
+
+          <p class="small muted challenge-foot" id="challengeFoot"></p>
+
+        </article>
+
+
+        <p class="small muted centered" data-i18n="fairPlay">
+          Fair play: the answer and reward are fixed.
+        </p>
+
+      </section>
+
+
+
+      <!-- =========================================
+           ÉCRAN DU SUDOKU
+      ========================================== -->
+
+      <section class="view" id="sudokuView">
+
+        <div class="page-intro">
+
+          <button class="text-button" data-go="challenge">
+            ← Retour aux épreuves
+          </button>
+
+          <p class="eyebrow">VAULT · LOGIC GAME</p>
+
+          <h1>Sudoku</h1>
+
+          <p class="muted">
+            Chaque grille résolue vous rapporte de l'expérience.
+          </p>
+
+        </div>
+
+
+        <article class="panel sudoku-card">
+
+          <div class="challenge-top">
+
+            <span class="challenge-type">
+              SUDOKU VAULT
+            </span>
+
+            <span class="xp-reward" id="sudokuReward">
+              XP À GAGNER
+            </span>
+
+          </div>
+
+
+          <div id="sudokuContent">
+
+            <p class="muted centered">
+              Votre espace Sudoku sera bientôt disponible.
+            </p>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+
+      <!-- =========================================
+           ÉCRAN DU PROFIL
+      ========================================== -->
 
       <section class="view" id="profileView">
-        <div class="page-intro"><p class="eyebrow" data-i18n="identity">IDENTITY</p><h1 data-i18n="yourProfile">Your profile</h1><p class="muted" data-i18n="profileText">Your progress is saved on this device.</p></div>
-        <article class="profile-card panel"><div class="avatar">V</div><div><h2 data-i18n="archivist">New Archivist</h2><p class="muted small" data-i18n="foundingMember">FOUNDING MEMBER · SEASON 01</p></div><span class="level-badge" id="profileLevel">01</span></article>
-        <article class="panel profile-progress"><div class="progress-top"><span data-i18n="nextLevel">NEXT LEVEL</span><strong id="levelProgressText">0 / 100 XP</strong></div><div class="progress-track"><span id="levelProgressBar"></span></div></article>
-        <article class="panel settings-card"><div><h3 data-i18n="yourData">Your data</h3><p class="muted small" data-i18n="dataText">This prototype stores progress locally in your browser. No account or server is connected.</p></div><button class="secondary-button" id="resetButton" data-i18n="resetProgress">Reset progress</button></article>
-        <p class="tiny muted centered">VAULT MVP 0.1.2 · A COLLECTION GAME</p>
+
+        <div class="page-intro">
+
+          <p class="eyebrow" data-i18n="identity">IDENTITY</p>
+
+          <h1 data-i18n="yourProfile">Your profile</h1>
+
+          <p class="muted" data-i18n="profileText">
+            Your progress is saved on this device.
+          </p>
+
+        </div>
+
+
+        <!-- IDENTITÉ -->
+
+        <article class="profile-card panel">
+
+          <div class="avatar">V</div>
+
+          <div>
+            <h2 data-i18n="archivist">New Archivist</h2>
+
+            <p class="muted small" data-i18n="foundingMember">
+              FOUNDING MEMBER · SEASON 01
+            </p>
+          </div>
+
+          <span class="level-badge" id="profileLevel">01</span>
+
+        </article>
+
+
+        <!-- PROGRESSION DU NIVEAU -->
+
+        <article class="panel profile-progress">
+
+          <div class="progress-top">
+
+            <span data-i18n="nextLevel">NEXT LEVEL</span>
+
+            <strong id="levelProgressText">0 / 100 XP</strong>
+
+          </div>
+
+          <div class="progress-track">
+            <span id="levelProgressBar"></span>
+          </div>
+
+        </article>
+
+
+        <!-- PARAMÈTRES ET DONNÉES -->
+
+        <article class="panel settings-card">
+
+          <div>
+
+            <h3 data-i18n="yourData">Your data</h3>
+
+            <p class="muted small" data-i18n="dataText">
+              This prototype stores progress locally in your browser. No account or server is connected.
+            </p>
+
+          </div>
+
+          <button
+            class="secondary-button"
+            id="resetButton"
+            data-i18n="resetProgress"
+          >
+            Reset progress
+          </button>
+
+        </article>
+
+
+        <p class="tiny muted centered">
+          VAULT MVP 0.1.2 · A COLLECTION GAME
+        </p>
+
       </section>
+
     </main>
 
+
+
+    <!-- =========================================
+         NAVIGATION PRINCIPALE
+    ========================================== -->
+
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" data-tab="home"><span>⌂</span><small data-i18n="navHome">Home</small></button>
-      <button class="nav-item" data-tab="collection"><span>◇</span><small data-i18n="navCollection">Archive</small></button>
-      <button class="nav-item challenge-nav" data-tab="challenge"><span>✧</span><small data-i18n="navChallenge">Challenge</small></button>
-      <button class="nav-item" data-tab="profile"><span>◉</span><small data-i18n="navProfile">Profile</small></button>
+
+      <button class="nav-item active" data-tab="home">
+        <span>⌂</span>
+        <small data-i18n="navHome">Home</small>
+      </button>
+
+      <button class="nav-item" data-tab="collection">
+        <span>◇</span>
+        <small data-i18n="navCollection">Archive</small>
+      </button>
+
+      <button class="nav-item challenge-nav" data-tab="challenge">
+        <span>✧</span>
+        <small data-i18n="navChallenge">Challenge</small>
+      </button>
+
+      <button class="nav-item" data-tab="profile">
+        <span>◉</span>
+        <small data-i18n="navProfile">Profile</small>
+      </button>
+
     </nav>
+
   </div>
+
+
+  <!-- =========================================
+       NOTIFICATIONS
+  ========================================== -->
+
   <div class="toast" id="toast" role="status"></div>
+
+
+  <!-- =========================================
+       JAVASCRIPT PRINCIPAL
+  ========================================== -->
+
   <script src="app.js?v=013"></script>
+
 </body>
 </html>
