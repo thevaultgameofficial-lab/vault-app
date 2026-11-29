@@ -666,12 +666,16 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     }
 
     @media (min-width: 761px) {
-      #vaultDevButton {
-        top: auto !important;
-        right: auto !important;
-        bottom: auto !important;
-      }
-    }
+  #vaultDevButton {
+    position: fixed !important;
+    top: 58px !important;
+    right: 12px !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: block !important;
+    z-index: 9998 !important;
+  }
+}
   `;
 
   document.head.appendChild(devMobileStyle);
