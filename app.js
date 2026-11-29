@@ -4295,9 +4295,13 @@ render();
       publish: publishStats
     };
 
-    createLeaderboardUI();
-    await publishStats();
-    await refreshLeaderboard();
+   createLeaderboardUI();
+
+if (getNickname()) {
+  await publishStats();
+}
+
+await refreshLeaderboard();
   }
 
   function getDeviceName() {
@@ -4315,22 +4319,32 @@ render();
   }
 
   function getNickname() {
-    let nickname = localStorage.getItem("vault_leaderboard_nickname");
+  const profileName = (state.profileName || "").trim();
 
-    if (!nickname) {
-      nickname = prompt(
-        "Choisis ton pseudo public VAULT :",
-        state.profileName || "Archiviste"
-      );
-
-      nickname = (nickname || "Archiviste").trim().slice(0, 24);
-
-      localStorage.setItem("vault_leaderboard_nickname", nickname);
-    }
-
-    return nickname;
+  // Le pseudo du Profil est prioritaire
+  if (profileName && profileName !== "Archiviste") {
+    return profileName.slice(0, 24);
   }
 
+  // Sinon, réutilise un pseudo déjà choisi pour le classement
+  return localStorage.getItem("vault_leaderboard_nickname") || "";
+}
+
+function ensureNickname() {
+  let nickname = getNickname();
+
+  if (nickname) return nickname;
+
+  nickname = prompt("Choisis ton pseudo public VAULT :");
+
+  if (!nickname || !nickname.trim()) return null;
+
+  nickname = nickname.trim().slice(0, 24);
+
+  localStorage.setItem("vault_leaderboard_nickname", nickname);
+
+  return nickname;
+}
   function getArchivistRank() {
     const score =
       (state.xp || 0) +
@@ -4425,7 +4439,16 @@ render();
       button.className = "nav-item";
       button.dataset.tab = "leaderboard";
       button.innerHTML = "<span>🏆</span><small>Classement</small>";
-      button.addEventListener("click", () => go("leaderboard"));
+      button.addEventListener("click", async () => {
+  const nickname = ensureNickname();
+
+  if (!nickname) return;
+
+  await publishStats();
+  await refreshLeaderboard();
+
+  go("leaderboard");
+});
       nav.appendChild(button);
       nav.style.gridTemplateColumns = "repeat(5, 1fr)";
     }
