@@ -635,6 +635,26 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   button.textContent="⚙ DEV MODE";
   button.addEventListener("click",openConsole);
   document.body.appendChild(button);
+    // VAULT — DEV BUTTON MOBILE POSITION
+  const devMobileStyle = document.createElement("style");
+
+  devMobileStyle.textContent = `
+    @media (max-width: 760px) {
+      #vaultDevButton {
+        position: fixed !important;
+        bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+        right: 12px !important;
+        left: auto !important;
+        top: auto !important;
+        width: auto !important;
+        max-width: 150px !important;
+        margin: 0 !important;
+        z-index: 20 !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(devMobileStyle);
 
   const overlay=document.createElement("div");
   overlay.id="vaultDevOverlay";
