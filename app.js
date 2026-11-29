@@ -1793,9 +1793,14 @@ const item=activeItem();
    parent.insertBefore(imageElement,questionText)
   }
 
-  const title=item
-   ?(language==="fr"?(item.titleFr||item.name):(item.titleEn||item.name))
-   :"";
+  const difficulty=getVaultDifficulty13();
+
+const title=item
+ ?(
+   item.titles?.[difficulty]?.[language]
+   ||(language==="fr"?(item.titleFr||item.name):(item.titleEn||item.name))
+  )
+ :"";
 
   if(title){
    titleElement.textContent="⌘ "+title+" ⌘";
