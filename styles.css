@@ -1444,3 +1444,485 @@ body.portal-transition::after {
     grid-column: 1 / -1;
   }
 }
+
+
+/* =========================================================
+   VAULT SUDOKU — SANCTUAIRE ANCIEN · VISUAL UPGRADE
+   À ajouter tout à la fin du CSS
+========================================================= */
+
+/* --- Atmosphère générale --- */
+
+#sudokuView {
+  position: relative;
+  isolation: isolate;
+}
+
+#sudokuView::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -35px -25px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 12%, #7140a744, transparent 48%),
+    radial-gradient(ellipse at 8% 65%, #542b8730, transparent 38%),
+    radial-gradient(ellipse at 95% 85%, #7b4ab522, transparent 35%),
+    radial-gradient(1px 1px at 10% 12%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 22% 43%, #d8c0ff 98%, transparent),
+    radial-gradient(1px 1px at 76% 18%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 89% 57%, #d8c0ff 98%, transparent),
+    radial-gradient(1px 1px at 54% 91%, #fff 98%, transparent),
+    linear-gradient(145deg, #10091b, #0b0912 65%, #130d20);
+  opacity: .95;
+}
+
+/* --- En-tête du sanctuaire --- */
+
+#sudokuView .page-intro {
+  position: relative;
+  text-align: center;
+  padding-bottom: 12px;
+}
+
+#sudokuView .page-intro::after {
+  content: "✧ ━━━━━━━━━━━━━━━━━ ✧";
+  display: block;
+  margin-top: 12px;
+  color: #b9955d;
+  font: 10px Cinzel, serif;
+  letter-spacing: .2em;
+  opacity: .75;
+}
+
+#sudokuView .page-intro h1 {
+  color: #f0d9a4;
+  text-shadow:
+    0 0 12px #a77bd966,
+    0 2px 2px #000;
+  letter-spacing: .12em;
+}
+
+/* --- Grand panneau ornemental --- */
+
+#sudokuView .sudoku-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #b9955d99;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #59357933, transparent 55%),
+    linear-gradient(145deg, #1d1429f5, #100e18f8 65%, #171022f5);
+  box-shadow:
+    0 0 0 3px #24182e,
+    0 0 0 4px #92704466,
+    0 20px 65px #000a,
+    inset 0 0 45px #9a6ac00d;
+}
+
+/* Coins décoratifs */
+
+#sudokuView .sudoku-card::before,
+#sudokuView .sudoku-card::after {
+  content: "✦";
+  position: absolute;
+  z-index: 2;
+  color: #e2c17c;
+  font-size: 19px;
+  text-shadow: 0 0 12px #d5a95b99;
+  pointer-events: none;
+}
+
+#sudokuView .sudoku-card::before {
+  top: 9px;
+  left: 12px;
+}
+
+#sudokuView .sudoku-card::after {
+  top: 9px;
+  right: 12px;
+}
+
+/* --- Bandeau supérieur --- */
+
+.vs-topline {
+  padding: 8px 20px 16px;
+  color: #e5c987;
+  letter-spacing: .18em;
+  text-shadow: 0 0 12px #b58b4933;
+  border-bottom: 1px solid #b9955d66;
+}
+
+.vs-xp {
+  border: 1px solid #a987d4aa;
+  background: linear-gradient(120deg, #39254e, #21172e);
+  color: #e0c6ff;
+  box-shadow: 0 0 15px #8b5dc522;
+}
+
+/* --- Choix de difficulté --- */
+
+.vs-difficulties {
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.vs-difficulties button {
+  position: relative;
+  overflow: hidden;
+  min-height: 53px;
+  border: 1px solid #92704488;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #2b2038, #17121f);
+  color: #e4d3b1;
+  box-shadow: inset 0 1px #ffffff0b;
+  letter-spacing: .04em;
+}
+
+.vs-difficulties button::before {
+  content: "✧";
+  display: block;
+  margin-bottom: 3px;
+  color: #c4a0ed;
+  font-size: 12px;
+}
+
+.vs-difficulties button.active {
+  border-color: #e3c47e;
+  background:
+    radial-gradient(ellipse at 50% 0%, #a67ac044, transparent 75%),
+    linear-gradient(145deg, #49344f, #24192f);
+  box-shadow:
+    0 0 0 1px #e2c17c33,
+    0 0 20px #a779d533,
+    inset 0 0 16px #d7b46b12;
+}
+
+/* --- Grille Sudoku --- */
+
+.vs-grid {
+  position: relative;
+  width: min(100%, 540px);
+  border: 2px solid #d2ae6c;
+  border-radius: 5px;
+  background: #100d18;
+  box-shadow:
+    0 0 0 4px #30223d,
+    0 0 0 5px #9e7947aa,
+    0 0 30px #9664c044,
+    0 15px 35px #0009;
+}
+
+/* Cellules */
+
+.vs-cell {
+  background:
+    linear-gradient(145deg, #211a2d, #171321);
+  color: #d8c3f1;
+  border-right: 1px solid #9476ad55;
+  border-bottom: 1px solid #9476ad55;
+  transition: background .15s, box-shadow .15s;
+}
+
+.vs-cell:nth-child(3n):not(:nth-child(9n)) {
+  border-right: 2px solid #c5a15e;
+}
+
+.vs-cell:nth-child(n+19):nth-child(-n+27),
+.vs-cell:nth-child(n+46):nth-child(-n+54) {
+  border-bottom: 2px solid #c5a15e;
+}
+
+.vs-cell.fixed {
+  color: #f2dca6;
+  background: linear-gradient(145deg, #382a3c, #29202e);
+  text-shadow: 0 0 8px #d9b66c33;
+}
+
+.vs-cell.selected {
+  background: #694b91 !important;
+  box-shadow:
+    inset 0 0 0 2px #f0d18a,
+    inset 0 0 15px #d3a9ff55,
+    0 0 12px #b78be966;
+}
+
+.vs-cell.same {
+  background: #49365e;
+}
+
+.vs-cell.wrong {
+  background: #572536;
+  color: #ffaaaa;
+}
+
+/* Notes manuscrites */
+
+.vs-notes {
+  color: #c9a9ee;
+  font-size: 9px;
+  text-shadow: 0 0 5px #b68bdf55;
+}
+
+/* --- Pavé numérique --- */
+
+.vs-numbers button {
+  border: 1px solid #92704488;
+  background: linear-gradient(145deg, #352640, #1b1524);
+  color: #f0d9a6;
+  box-shadow: inset 0 1px #ffffff0c;
+  transition: .2s;
+}
+
+.vs-numbers button:hover {
+  border-color: #e1c17b;
+  background: #493557;
+  box-shadow: 0 0 13px #b78be944;
+  transform: translateY(-2px);
+}
+
+/* --- Outils et plume --- */
+
+.vs-tools button {
+  min-height: 42px;
+  border: 1px solid #876b9e88;
+  background: linear-gradient(145deg, #30223e, #191421);
+  color: #dfc9ed;
+}
+
+.vs-tools button.active {
+  border-color: #d8b96f;
+  background: linear-gradient(145deg, #57405e, #30203e);
+  color: #ffe6aa;
+  box-shadow: 0 0 14px #b58b4933;
+}
+
+.vs-game-head {
+  color: #e6ca8c;
+  letter-spacing: .08em;
+}
+
+.vs-game-head span:first-child {
+  text-shadow: 0 0 12px #b58b4944;
+}
+
+.vs-bottom {
+  padding-top: 12px;
+  border-top: 1px solid #a9874d44;
+}
+
+/* --- Boutons principaux --- */
+
+.vs-btn {
+  border: 1px solid #e0bf79;
+  border-radius: 8px;
+  background:
+    linear-gradient(110deg, #8b6940, #5c3c62 55%, #3b2850);
+  color: #fff0c8;
+  box-shadow:
+    inset 0 1px #ffffff33,
+    0 4px 15px #0005;
+  letter-spacing: .05em;
+  transition: .2s;
+}
+
+.vs-btn:hover {
+  filter: brightness(1.2);
+  box-shadow:
+    0 0 18px #c19a5c55,
+    inset 0 1px #ffffff44;
+  transform: translateY(-2px);
+}
+
+/* --- Cartes de statistiques --- */
+
+.vs-stat,
+.vs-side-reward {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #a9874d77;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #754a982b, transparent 65%),
+    linear-gradient(145deg, #2a2036, #17121f);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+
+.vs-stat::after {
+  content: "✧";
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  color: #b8955d;
+  opacity: .6;
+  font-size: 13px;
+}
+
+.vs-stat strong {
+  color: #f0d8a0;
+  text-shadow: 0 0 13px #d8b66b33;
+  font-family: Cinzel, serif;
+}
+
+/* --- Récompense : petit coffre --- */
+
+.vs-side-reward {
+  padding-top: 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #8758b044, transparent 70%),
+    linear-gradient(145deg, #30213e, #17121f);
+}
+
+.vs-side-reward span {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 36px;
+  margin: 4px auto 16px;
+  font-size: 0;
+  border: 2px solid #e0bd72;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #9b7443, #51364a);
+  box-shadow:
+    0 0 15px #d6ad5b55,
+    inset 0 0 8px #ffe4a344;
+}
+
+.vs-side-reward span::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -3px;
+  right: -3px;
+  height: 10px;
+  border: 2px solid #e0bd72;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(90deg, #684a39, #c59b5a, #684a39);
+}
+
+.vs-side-reward span::after {
+  content: "✦";
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  color: #ffe7a4;
+  font-size: 13px;
+  text-shadow: 0 0 7px #fff0b5;
+}
+
+.vs-side-reward b {
+  color: #f0d69b;
+}
+
+/* --- Sanctuaire vide --- */
+
+.vs-empty {
+  position: relative;
+  padding: 55px 20px;
+  border: 1px solid #b18b5d77;
+  background:
+    radial-gradient(ellipse at 50% 30%, #70449444, transparent 65%),
+    linear-gradient(145deg, #21172f, #100e18);
+  box-shadow: inset 0 0 35px #a879d018;
+}
+
+.vs-empty > div {
+  display: inline-block;
+  color: #e2c27e;
+  filter: drop-shadow(0 0 15px #b68ae8);
+  animation: vaultFeatherFloat 3s ease-in-out infinite;
+}
+
+.vs-empty h2 {
+  color: #f0d7a1;
+  text-shadow: 0 0 15px #b68ae855;
+}
+
+@keyframes vaultFeatherFloat {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-7px) rotate(5deg); }
+}
+
+/* --- Quêtes, reliques et classement --- */
+
+.vs-panels > section,
+.vs-ranking {
+  border: 1px solid #a9874d66;
+  border-radius: 11px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #70438c22, transparent 65%),
+    linear-gradient(145deg, #21182c, #15111d);
+  box-shadow: inset 0 1px #ffffff0a;
+}
+
+.vs-panels h3,
+.vs-ranking h3,
+.vs-profile-panel h3 {
+  color: #ebd09a;
+  letter-spacing: .06em;
+}
+
+.vs-quest,
+.vs-badge {
+  border-bottom: 1px solid #c5a15e22;
+}
+
+.vs-quest > span,
+.vs-badge > span {
+  filter: drop-shadow(0 0 7px #a77bd966);
+}
+
+.vs-quest.unlocked,
+.vs-badge.unlocked {
+  background: linear-gradient(90deg, #a7834e12, transparent);
+}
+
+.vs-quest.unlocked b,
+.vs-badge.unlocked b {
+  color: #f0d7a1;
+}
+
+.vs-rank-row {
+  border: 1px solid #ffffff0c;
+  background: linear-gradient(90deg, #ffffff08, #a77bd00a);
+}
+
+.vs-rank-row.you {
+  border-color: #c2a0ed;
+  box-shadow: 0 0 12px #9e6bd522;
+}
+
+/* --- Adaptation mobile --- */
+
+@media (max-width: 680px) {
+  #sudokuView .sudoku-card {
+    border-radius: 10px;
+  }
+
+  .vs-layout {
+    gap: 15px;
+  }
+
+  .vs-side {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .vs-topline {
+    padding-left: 8px;
+    padding-right: 8px;
+    letter-spacing: .08em;
+  }
+
+  .vs-grid {
+    box-shadow:
+      0 0 0 2px #30223d,
+      0 0 0 3px #9e7947aa,
+      0 0 20px #9664c044;
+  }
+
+  .vs-cell {
+    font-size: clamp(11px, 4vw, 17px);
+  }
+}
