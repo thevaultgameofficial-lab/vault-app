@@ -138,3 +138,184 @@
     height:125px;
   }
 }
+
+
+/* =========================================
+   VAULT — IMMERSIVE EXPERIENCE 1.0
+========================================= */
+
+.hero {
+  min-height: 410px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 75% 50%, #70502b30, transparent 48%),
+    radial-gradient(ellipse at 100% 0%, #7651a526, transparent 55%),
+    linear-gradient(145deg, #1d1b20, #111217);
+}
+
+.hero-copy {
+  max-width: 350px;
+  z-index: 3;
+}
+
+.vault-art {
+  width: 330px;
+  height: 330px;
+  right: -5px;
+  top: 35px;
+  opacity: 1;
+  z-index: 1;
+}
+
+.vault-door {
+  width: 205px;
+  height: 205px;
+  border-color: #e4c47d;
+  box-shadow:
+    0 0 30px #d8bb7a35,
+    0 0 90px #9c6edb25,
+    inset 0 0 50px #d8bb7a30;
+  animation: vaultFloat 5s ease-in-out infinite;
+}
+
+.vault-ring {
+  width: 95px;
+  height: 95px;
+  border-width: 2px;
+  animation: vaultPulse 3s ease-in-out infinite;
+}
+
+.vault-core {
+  font-size: 52px;
+  text-shadow: 0 0 25px #f0dca9;
+  animation: corePulse 2.5s ease-in-out infinite alternate;
+}
+
+.orbit-one {
+  width: 285px;
+  height: 285px;
+  border-color: #d8bb7a55;
+  animation: orbitSpin 35s linear infinite;
+}
+
+.orbit-two {
+  width: 250px;
+  height: 250px;
+  border-color: #a77be855;
+  animation: orbitSpinReverse 28s linear infinite;
+}
+
+.vault-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f0dca9 1px, transparent 2px) 10px 20px / 47px 53px,
+    radial-gradient(circle, #a77be8 1px, transparent 2px) 20px 10px / 61px 67px;
+  opacity: .6;
+  animation: particlesDrift 12s linear infinite;
+  mask-image: radial-gradient(circle, black 10%, transparent 72%);
+}
+
+.vault-art::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: #b38ae8;
+  filter: blur(90px);
+  opacity: .12;
+  animation: portalGlow 4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes vaultFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes vaultPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 15px #d8bb7a44;
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 40px #d8bb7acc;
+  }
+}
+
+@keyframes corePulse {
+  from { opacity: .75; text-shadow: 0 0 8px #d8bb7a; }
+  to { opacity: 1; text-shadow: 0 0 30px #f0dca9; }
+}
+
+@keyframes orbitSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  to { transform: rotateX(68deg) rotateZ(-360deg); }
+}
+
+@keyframes particlesDrift {
+  from { background-position: 10px 20px, 20px 10px; }
+  to { background-position: 100px 150px, -100px 120px; }
+}
+
+@keyframes portalGlow {
+  from { opacity: .08; transform: scale(.8); }
+  to { opacity: .25; transform: scale(1.25); }
+}
+
+/* Entrée spectaculaire des panneaux */
+.view.active .panel {
+  animation: panelEnter .65s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.view.active .section-heading {
+  animation: panelEnter .55s ease both;
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile : coffre visible sous le texte */
+@media(max-width:520px) {
+  .hero {
+    min-height: 475px;
+    align-items: flex-start;
+    padding: 25px 20px;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .vault-art {
+    top: 205px;
+    right: 50%;
+    transform: translateX(50%) scale(.78);
+    transform-origin: top center;
+    opacity: .9;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .vault-art *,
+  .vault-art,
+  .view.active .panel,
+  .view.active .section-heading {
+    animation: none !important;
+  }
+}
