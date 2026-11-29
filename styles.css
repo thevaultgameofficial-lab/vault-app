@@ -1958,3 +1958,216 @@ body.portal-transition::after {
   }
 }
 
+
+/* =====================================================
+   VAULT — GAME SELECTION CARDS
+===================================================== */
+
+.vault-game-selection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+  align-items: stretch;
+}
+
+.vault-game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid #a7834e99;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #251a32, #110e19);
+  color: #f2f0ea;
+  box-shadow:
+    0 0 0 3px #24182e,
+    0 0 0 4px #92704455,
+    0 12px 35px #0007;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.vault-game-card:hover {
+  transform: translateY(-6px);
+  border-color: #e4c47f;
+  box-shadow:
+    0 0 0 3px #30203d,
+    0 0 0 4px #d2ae6c,
+    0 15px 40px #0009,
+    0 0 25px #a77bd944;
+}
+
+/* Zone illustrée */
+
+.vault-game-image {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 190px;
+  padding: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 1px solid #c5a15e88;
+  background:
+    radial-gradient(ellipse at 50% 50%, #7951a044, transparent 65%),
+    linear-gradient(145deg, #261a37, #100c19);
+}
+
+.vault-game-image::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 15% 20%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 75% 30%, #e8d4ff 98%, transparent),
+    radial-gradient(1px 1px at 40% 75%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 85% 85%, #cdaaff 98%, transparent);
+  opacity: .8;
+}
+
+.vault-game-image::after {
+  content: "✧";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 105px;
+  color: #d7b66e;
+  opacity: .13;
+  text-shadow: 0 0 30px #b58b49;
+  pointer-events: none;
+}
+
+.riddle-image {
+  background:
+    radial-gradient(ellipse at 50% 50%, #a17a4b55, transparent 55%),
+    linear-gradient(145deg, #34233c, #130e1c);
+}
+
+.sudoku-image {
+  background:
+    radial-gradient(ellipse at 50% 50%, #8654b866, transparent 55%),
+    linear-gradient(145deg, #291a3c, #100d19);
+}
+
+.vault-game-symbol {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #f0d9a4;
+  font: 70px Cinzel, serif;
+  text-shadow:
+    0 0 12px #d6b36c99,
+    0 0 35px #a77bd988;
+  transition: transform .4s ease;
+}
+
+.vault-game-card:hover .vault-game-symbol {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.vault-game-tag {
+  align-self: flex-start;
+  z-index: 1;
+  padding: 6px 9px;
+  border: 1px solid #c5a15e88;
+  border-radius: 4px;
+  background: #100d18cc;
+  color: #e7cc91;
+  font: 9px Cinzel, serif;
+  letter-spacing: .12em;
+}
+
+/* Texte */
+
+.vault-game-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 17px;
+}
+
+.vault-game-number {
+  color: #b9955d;
+  font: 10px Cinzel, serif;
+  letter-spacing: .14em;
+}
+
+.vault-game-info h3 {
+  margin: 9px 0;
+  color: #f0d9a4;
+  font: 700 20px Cinzel, serif;
+}
+
+.vault-game-info p {
+  margin: 0 0 20px;
+  color: #b8acbf;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.vault-game-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #b9955d44;
+  color: #e7cb8d;
+  font: 10px Cinzel, serif;
+  letter-spacing: .06em;
+}
+
+.vault-game-action span {
+  font-size: 17px;
+  transition: transform .2s ease;
+}
+
+.vault-game-card:hover .vault-game-action span {
+  transform: translateX(5px);
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  .vault-game-selection {
+    gap: 10px;
+  }
+
+  .vault-game-image {
+    min-height: 125px;
+    padding: 9px;
+  }
+
+  .vault-game-symbol {
+    font-size: 55px;
+  }
+
+  .vault-game-info {
+    padding: 12px;
+  }
+
+  .vault-game-info h3 {
+    font-size: 14px;
+  }
+
+  .vault-game-info p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .vault-game-number,
+  .vault-game-tag,
+  .vault-game-action {
+    font-size: 8px;
+  }
+}
