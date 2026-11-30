@@ -5505,22 +5505,26 @@ function resolveMatches(index) {
 }
 
  
+
 function insertBall(shot,index) {
   if(index<0||index>=balls.length)return;
 
-  // Décalage logique : le rendu suivra progressivement
+  const insertionP = balls[index].p;
+  const insertionVisualP = balls[index].visualP ?? insertionP;
+
+  // Décalage de la chaîne
   for(let i=index;i<balls.length;i++) {
     balls[i].p+=SPACING;
   }
 
   balls.splice(index,0,{
-    p:balls[index]?.p-SPACING || 0,
-    color:shot.color,
-    visualP:balls[index]?.visualP-SPACING || 0
+    p:insertionP,
+    visualP:insertionVisualP,
+    color:shot.color
   });
 
-  // Effet d'impact
-  const impact=pointAt(balls[index].p);
+  const impact=pointAt(insertionP);
+
   effects.push({
     x:impact.x,
     y:impact.y,
