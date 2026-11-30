@@ -5677,94 +5677,301 @@ function update(dt) {
 
 
 
-  function drawBackground() {
-    const bg=ctx.createRadialGradient(450,310,30,450,310,620);
-    bg.addColorStop(0,"#30203e");
-    bg.addColorStop(.55,"#171222");
-    bg.addColorStop(1,"#090810");
+  
+function drawBackground() {
+  ctx.save();
 
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,W,H);
+  // Fond profond du temple
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#171222");
+  bg.addColorStop(.45, "#100d19");
+  bg.addColorStop(1, "#080910");
 
-    for(let i=0;i<75;i++) {
-      const x=(i*127+43)%W;
-      const y=(i*83+19)%H;
-      ctx.fillStyle=i%4===0?"#d9bd82":"#9d8bb7";
-      ctx.globalAlpha=.25+(i%5)*.1;
-      ctx.beginPath();
-      ctx.arc(x,y,i%3===0?2:1,0,Math.PI*2);
-      ctx.fill();
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lumière mystique centrale
+  const glow = ctx.createRadialGradient(450, 300, 30, 450, 300, 510);
+  glow.addColorStop(0, "rgba(120,75,160,.25)");
+  glow.addColorStop(.55, "rgba(75,45,110,.10)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Dalles de pierre
+  const tileW = 90;
+  const tileH = 70;
+
+  for (let y = 0; y < H; y += tileH) {
+    for (let x = 0; x < W; x += tileW) {
+      const offset = (Math.floor(y / tileH) % 2) * 22;
+
+      ctx.fillStyle = ((Math.floor(x / tileW) + Math.floor(y / tileH)) % 2 === 0)
+        ? "rgba(130,100,150,.035)"
+        : "rgba(0,0,0,.10)";
+
+      ctx.fillRect(x + offset, y, tileW, tileH);
+
+      ctx.strokeStyle = "rgba(211,180,125,.055)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + offset, y, tileW, tileH);
     }
-
-    ctx.globalAlpha=1;
-
-    ctx.strokeStyle="#b8945944";
-    ctx.lineWidth=3;
-    ctx.strokeRect(12,12,W-24,H-24);
-
-    ctx.strokeStyle="#e1c17b44";
-    ctx.lineWidth=1;
-    ctx.strokeRect(20,20,W-40,H-40);
   }
 
- 
-function drawPath() {
-  ctx.beginPath();
+  // Gravures décoratives sur les dalles
+  ctx.strokeStyle = "rgba(198,165,111,.10)";
+  ctx.lineWidth = 1;
 
-  path.points.forEach((p,i)=>{
-    if(i===0) ctx.moveTo(p.x,p.y);
-    else ctx.lineTo(p.x,p.y);
+  for (let x = 70; x < W; x += 180) {
+    for (let y = 65; y < H; y += 140) {
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y);
+      ctx.lineTo(x, y - 9);
+      ctx.lineTo(x + 9, y);
+      ctx.lineTo(x, y + 9);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // Colonnes latérales
+  function pillar(x, y) {
+    const grad = ctx.createLinearGradient(x, 0, x + 34, 0);
+    grad.addColorStop(0, "#21192b");
+    grad.addColorStop(.35, "#55405e");
+    grad.addColorStop(.65, "#2a2035");
+    grad.addColorStop(1, "#100d18");
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, 34, 112);
+
+    ctx.strokeStyle = "rgba(224,190,126,.45)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, 34, 112);
+
+    // Chapiteau
+    ctx.fillStyle = "#73583d";
+    ctx.fillRect(x - 7, y - 7, 48, 9);
+    ctx.fillRect(x - 7, y + 108, 48, 9);
+
+    ctx.strokeStyle = "rgba(255,221,157,.45)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 7, y - 7, 48, 9);
+    ctx.strokeRect(x - 7, y + 108, 48, 9);
+
+    // Rune centrale
+    ctx.strokeStyle = "rgba(207,174,113,.45)";
+    ctx.beginPath();
+    ctx.moveTo(x + 17, y + 29);
+    ctx.lineTo(x + 25, y + 56);
+    ctx.lineTo(x + 17, y + 83);
+    ctx.lineTo(x + 9, y + 56);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  [55, 245, 435].forEach(y => {
+    pillar(24, y);
+    pillar(842, y);
   });
 
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
+  // Bordure extérieure
+  ctx.strokeStyle = "rgba(190,145,85,.65)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(12, 12, W - 24, H - 24);
 
-  // Fond extérieur du parcours
-  ctx.strokeStyle="#05040a";
-  ctx.lineWidth=51;
+  ctx.strokeStyle = "rgba(238,207,147,.22)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(19, 19, W - 38, H - 38);
+
+  // Ornements des quatre coins
+  const corners = [
+    [30, 30, 1, 1],
+    [W - 30, 30, -1, 1],
+    [30, H - 30, 1, -1],
+    [W - 30, H - 30, -1, -1]
+  ];
+
+  corners.forEach(([x, y, sx, sy]) => {
+    ctx.strokeStyle = "#d8b779";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + sy * 35);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + sx * 35, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e7c77f";
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Poussières mystiques
+  for (let i = 0; i < 75; i++) {
+    const x = (i * 127 + 43) % W;
+    const y = (i * 83 + 19) % H;
+
+    ctx.globalAlpha = .15 + (i % 5) * .07;
+    ctx.fillStyle = i % 4 === 0 ? "#e8c77d" : "#b99bd5";
+
+    ctx.beginPath();
+    ctx.arc(x, y, i % 3 === 0 ? 2 : 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+
+ 
+
+function drawPath() {
+  ctx.save();
+
+  ctx.beginPath();
+
+  path.points.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Ombre profonde sous le parcours
+  ctx.shadowColor = "#000000";
+  ctx.shadowBlur = 24;
+  ctx.strokeStyle = "#050409";
+  ctx.lineWidth = 66;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Bordure métallique extérieure
+  ctx.strokeStyle = "#6d513b";
+  ctx.lineWidth = 58;
   ctx.stroke();
 
-  // Pierre ancienne
-  ctx.strokeStyle="#765a3c";
-  ctx.lineWidth=42;
+  // Filet doré extérieur
+  ctx.strokeStyle = "#c69b5c";
+  ctx.lineWidth = 51;
+  ctx.stroke();
+
+  // Pierre centrale
+  const stone = ctx.createLinearGradient(0, 0, W, H);
+  stone.addColorStop(0, "#51405a");
+  stone.addColorStop(.5, "#30263b");
+  stone.addColorStop(1, "#191321");
+
+  ctx.strokeStyle = stone;
+  ctx.lineWidth = 45;
   ctx.stroke();
 
   // Relief intérieur
-  ctx.strokeStyle="#b58c5144";
-  ctx.lineWidth=30;
+  ctx.strokeStyle = "rgba(232,198,139,.25)";
+  ctx.lineWidth = 35;
   ctx.stroke();
 
-  // Ligne décorative
-  ctx.strokeStyle="#e1c17b66";
-  ctx.lineWidth=3;
-  ctx.setLineDash([10,13]);
+  // Ligne gravée centrale
+  ctx.strokeStyle = "rgba(238,207,147,.65)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([3, 12]);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  const start=path.points[0];
-  const end=path.points[path.points.length-1];
+  // Petits ornements le long du chemin
+  for (let i = 2; i < path.points.length - 2; i += 3) {
+    const p = path.points[i];
 
-  // Entrée du parcours
-  ctx.fillStyle="#e7c77f";
+    ctx.fillStyle = "rgba(226,190,126,.6)";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Entrée du temple
+  const start = path.points[0];
+
+  const entryGlow = ctx.createRadialGradient(
+    start.x, start.y, 2,
+    start.x, start.y, 36
+  );
+
+  entryGlow.addColorStop(0, "#ffe8a8");
+  entryGlow.addColorStop(.35, "#c99b54");
+  entryGlow.addColorStop(1, "rgba(201,155,84,0)");
+
+  ctx.fillStyle = entryGlow;
   ctx.beginPath();
-  ctx.arc(start.x,start.y,20,0,Math.PI*2);
+  ctx.arc(start.x, start.y, 36, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle="#100d18";
+  ctx.fillStyle = "#24192b";
+  ctx.strokeStyle = "#e7c77f";
+  ctx.lineWidth = 5;
+
   ctx.beginPath();
-  ctx.arc(start.x,start.y,12,0,Math.PI*2);
+  ctx.arc(start.x, start.y, 23, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = "#fff0bd";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(start.x, start.y, 16, 0, Math.PI * 2);
+  ctx.stroke();
 
   // Sanctuaire final
-  ctx.fillStyle="#ef626d";
+  const end = path.points[path.points.length - 1];
+
+  const sanctuaryGlow = ctx.createRadialGradient(
+    end.x, end.y, 2,
+    end.x, end.y, 55
+  );
+
+  sanctuaryGlow.addColorStop(0, "#ffb7bd");
+  sanctuaryGlow.addColorStop(.3, "#c94e75");
+  sanctuaryGlow.addColorStop(1, "rgba(201,78,117,0)");
+
+  ctx.fillStyle = sanctuaryGlow;
   ctx.beginPath();
-  ctx.arc(end.x,end.y,22,0,Math.PI*2);
+  ctx.arc(end.x, end.y, 55, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle="#ffe2a1";
-  ctx.lineWidth=4;
+  ctx.fillStyle = "#241323";
+  ctx.strokeStyle = "#f0c77e";
+  ctx.lineWidth = 5;
+
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, 27, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
+
+  ctx.strokeStyle = "#ffb4c0";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, 18, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Symbole du sanctuaire
+  ctx.fillStyle = "#ffb8c5";
+  ctx.beginPath();
+  ctx.moveTo(end.x, end.y - 11);
+  ctx.lineTo(end.x + 8, end.y);
+  ctx.lineTo(end.x, end.y + 11);
+  ctx.lineTo(end.x - 8, end.y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
 }
+
 
 function drawOrb(x,y,color,r=RADIUS) {
   const grad=ctx.createRadialGradient(
