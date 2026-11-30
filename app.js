@@ -5163,15 +5163,18 @@ async function publish() {
 
 
 /* =========================================
-   VAULT — TEMPLE DES ORBES - ZUMA
-   MOTEUR V1
+   VAULT — TEMPLE DES ORBES
+   MOTEUR V2 — PARTIE 1/5
+   Initialisation, sauvegardes, parcours
+   et interface
 ========================================= */
 
 (() => {
   const host = document.getElementById("orbsContent");
   if (!host) return;
 
-  const W = 900, H = 620;
+  const W = 900;
+  const H = 620;
   const CENTER = { x: 450, y: 330 };
   const SPACING = 29;
   const RADIUS = 15;
@@ -5185,26 +5188,15 @@ async function publish() {
     "#e987c9"
   ];
 
- let canvas, ctx, raf = null;
-let balls = [], shots = [], effects = [];
+  const BEST_KEY = "vault_orbs_best_v2";
+  const SAVE_KEY = "vault_orbs_progress_v2";
 
-let level = 1;
-let score = 0;
-let best = 0;
-
-let angle = -Math.PI / 2;
-let ammo = 0, nextAmmo = 1;
-let speed = 42;
-let running = false;
-let lastTime = 0;
-let message = "";
-let combo = 0;
-
-const BEST_KEY = "vault_orbs_best_v1";
-
-try {
-  best = Number(localStorage.getItem(BEST_KEY)) || 0;
-} catch(e) {}
+  const POWER = [
+    "blast",
+    "slow",
+    "rainbow",
+    "rewind"
+  ];
 
   const waypoints = [
     [-30,310],
@@ -5231,20 +5223,107 @@ try {
     [450,245]
   ];
 
-  // Création d'un parcours fluide
+  /* VARIABLES DU JEU */
+
+  let canvas, ctx;
+  let raf = 0;
+  let lastTime = 0;
+
+  let balls = [];
+  let shots = [];
+  let effects = [];
+
+  let level = 1;
+  let score = 0;
+  let best = 0;
+  let totalPopped = 0;
+
+  let angle = -Math.PI / 2;
+
+  let ammo = 0;
+  let nextAmmo = 1;
+
+  let speed = 42;
+
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+
+  let combo = 0;
+  let comboTimer = 0;
+  let slowTimer = 0;
+
+  let message = "";
+
+  let activePower = null;
+  let powerCharges = 0;
+
+  let progress = {
+    highestLevel: 1,
+    games: 0,
+    wins: 0,
+    bestCombo: 0
+  };
+
+  /* CHARGEMENT DES SAUVEGARDES */
+
+  try {
+    best = Number(localStorage.getItem(BEST_KEY)) || 0;
+
+    const saved = JSON.parse(
+      localStorage.getItem(SAVE_KEY) || "null"
+    );
+
+    if (saved && typeof saved === "object") {
+      progress = {
+        ...progress,
+        ...saved
+      };
+    }
+
+    level = Math.max(
+      1,
+      Number(progress.highestLevel) || 1
+    );
+
+  } catch (e) {
+    console.warn("VAULT Orbs : sauvegarde inaccessible", e);
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(BEST_KEY, String(best));
+
+      localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify(progress)
+      );
+
+    } catch (e) {
+      console.warn("VAULT Orbs : sauvegarde impossible", e);
+    }
+  }
+
+  /* CRÉATION DU PARCOURS */
+
   function buildPath() {
     const points = [];
 
     for (let i = 0; i < waypoints.length - 1; i++) {
-      const p0 = waypoints[Math.max(0,i-1)];
-      const p1 = waypoints[i];
-      const p2 = waypoints[i+1];
-      const p3 = waypoints[Math.min(waypoints.length-1,i+2)];
 
-      for (let j = 0; j <= 12; j++) {
+      const p0 = waypoints[Math.max(0, i - 1)];
+      const p1 = waypoints[i];
+      const p2 = waypoints[i + 1];
+
+      const p3 = waypoints[
+        Math.min(waypoints.length - 1, i + 2)
+      ];
+
+      for (let j = 0; j < 12; j++) {
+
         const t = j / 12;
-        const t2 = t*t;
-        const t3 = t2*t;
+        const t2 = t * t;
+        const t3 = t2 * t;
 
         const x = .5 * (
           2*p1[0] +
@@ -5260,107 +5339,206 @@ try {
           (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3
         );
 
-        points.push({x,y});
+        points.push({ x, y });
       }
     }
 
+    const last = waypoints[waypoints.length - 1];
+
+    points.push({
+      x: last[0],
+      y: last[1]
+    });
+
     const lengths = [0];
 
-    for (let i=1;i<points.length;i++) {
-      const dx=points[i].x-points[i-1].x;
-      const dy=points[i].y-points[i-1].y;
-      lengths.push(lengths[i-1]+Math.hypot(dx,dy));
+    for (let i = 1; i < points.length; i++) {
+
+      const dx = points[i].x - points[i-1].x;
+      const dy = points[i].y - points[i-1].y;
+
+      lengths.push(
+        lengths[i-1] + Math.hypot(dx, dy)
+      );
     }
 
-    return {points,lengths,total:lengths[lengths.length-1]};
+    return {
+      points,
+      lengths,
+      total: lengths[lengths.length - 1]
+    };
   }
 
   const path = buildPath();
 
   function pointAt(distance) {
-    distance = Math.max(0,Math.min(path.total,distance));
 
-    let lo=0, hi=path.lengths.length-1;
+    distance = Math.max(
+      0,
+      Math.min(path.total, distance)
+    );
 
-    while(lo<hi) {
-      const mid=Math.floor((lo+hi)/2);
-      if(path.lengths[mid]<distance)lo=mid+1;
-      else hi=mid;
+    let lo = 0;
+    let hi = path.lengths.length - 1;
+
+    while (lo < hi) {
+
+      const mid = (lo + hi) >> 1;
+
+      if (path.lengths[mid] < distance) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
     }
 
-    const i=Math.max(1,lo);
-    const a=path.points[i-1];
-    const b=path.points[i];
-    const span=path.lengths[i]-path.lengths[i-1];
-    const t=span?(distance-path.lengths[i-1])/span:0;
+    const i = Math.max(1, lo);
+
+    const a = path.points[i-1];
+    const b = path.points[i];
+
+    const span = path.lengths[i] - path.lengths[i-1];
+
+    const t = span
+      ? (distance - path.lengths[i-1]) / span
+      : 0;
 
     return {
-      x:a.x+(b.x-a.x)*t,
-      y:a.y+(b.y-a.y)*t
+      x: a.x + (b.x-a.x)*t,
+      y: a.y + (b.y-a.y)*t
     };
   }
 
-  function randomColor() {
-  const available=[...new Set(balls.map(b=>b.color))];
+  /* GESTION DES COULEURS */
 
-  if(available.length===0) {
-    return Math.floor(Math.random()*Math.min(4,COLORS.length));
+  function randomColor(exclude = -1) {
+
+    const pool = [
+      ...new Set(balls.map(b => b.color))
+    ].filter(c => c !== exclude);
+
+    const source = pool.length
+      ? pool
+      : COLORS.map((_, i) => i).filter(c => c !== exclude);
+
+    return source[
+      Math.floor(Math.random() * source.length)
+    ] ?? 0;
   }
 
-  return available[Math.floor(Math.random()*available.length)];
-}
+  /* ACTUALISATION DU HUD */
 
   function updateHud() {
-    const el=id=>document.getElementById(id);
-    if(el("orbsLevel"))el("orbsLevel").textContent=level;
-    if(el("orbsScore"))el("orbsScore").textContent=score;
-    if(el("orbsBest"))el("orbsBest").textContent=best;
-    if(el("orbsAmmo"))el("orbsAmmo").textContent="●";
-    if(el("orbsAmmo"))el("orbsAmmo").style.color=COLORS[ammo];
-    if(el("orbsNextAmmo")) {
-      el("orbsNextAmmo").textContent="●";
-      el("orbsNextAmmo").style.color=COLORS[nextAmmo];
+
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    set("orbsLevel", level);
+    set("orbsScore", score);
+    set("orbsBest", best);
+
+    const current = document.getElementById("orbsAmmo");
+
+    if (current) {
+      current.textContent = "●";
+      current.style.color = COLORS[ammo];
+    }
+
+    const next = document.getElementById("orbsNextAmmo");
+
+    if (next) {
+      next.textContent = "●";
+      next.style.color = COLORS[nextAmmo];
+    }
+
+    const power = document.getElementById("orbsPowerCount");
+
+    if (power) {
+      power.textContent = powerCharges;
+    }
+
+    const msg = document.getElementById("orbsMessage");
+
+    if (msg && !gameOver && !paused) {
+      msg.textContent = slowTimer > 0
+        ? "TEMPS RALENTI"
+        : "PROTÉGEZ LE SANCTUAIRE";
     }
   }
 
+  /* CONSTRUCTION DE L'INTERFACE */
+
   function makeInterface() {
+
     host.innerHTML = `
       <div class="orbs-game">
 
         <div class="orbs-hud">
+
           <div class="orbs-hud-item">
             <small>NIVEAU</small>
             <strong id="orbsLevel">1</strong>
           </div>
+
           <div class="orbs-hud-item">
             <small>SCORE</small>
             <strong id="orbsScore">0</strong>
           </div>
+
           <div class="orbs-hud-item">
             <small>RECORD</small>
             <strong id="orbsBest">0</strong>
           </div>
+
         </div>
 
-        <canvas id="orbsCanvas" width="900" height="620"></canvas>
+        <div class="orbs-stage">
+
+          <canvas
+            id="orbsCanvas"
+            width="900"
+            height="620"
+            aria-label="Plateau du Temple des Orbes">
+          </canvas>
+
+          <div class="orbs-stage-caption">
+            ✦ PROTÉGEZ LE SANCTUAIRE ✦
+          </div>
+
+        </div>
 
         <div class="orbs-controls">
-          <button id="orbsSwap">⇄ ÉCHANGER</button>
-          <button id="orbsPause">Ⅱ PAUSE</button>
-          <button id="orbsExit">QUITTER</button>
+
+          <button id="orbsSwap" type="button">
+            ⇄ ÉCHANGER
+          </button>
+
+          <button id="orbsPower" type="button">
+            ✧ POUVOIR
+            <span id="orbsPowerCount">0</span>
+          </button>
+
+          <button id="orbsPause" type="button">
+            Ⅱ PAUSE
+          </button>
+
+          <button id="orbsExit" type="button">
+            QUITTER
+          </button>
+
         </div>
 
         <div class="orbs-help">
-          Visez en déplaçant votre doigt ou votre souris.
-          Touchez le sanctuaire pour tirer.
+          Visez avec votre souris ou votre doigt.
+          Touchez le plateau pour tirer.
           Assemblez au moins 3 orbes identiques.
         </div>
 
-        <div class="orbs-controls">
-          <span style="color:#bda77b;font-size:11px">
-            ORBE SUIVANTE :
-            <strong id="orbsNextAmmo">●</strong>
-          </span>
+        <div class="orbs-next-line">
+          ORBE SUIVANTE
+          <strong id="orbsNextAmmo">●</strong>
         </div>
 
         <div id="orbsMessage" class="orbs-message">
@@ -5370,644 +5548,1478 @@ try {
       </div>
     `;
 
-    canvas=document.getElementById("orbsCanvas");
-    ctx=canvas.getContext("2d");
+    canvas = document.getElementById("orbsCanvas");
+    ctx = canvas.getContext("2d");
 
-    canvas.addEventListener("pointermove",aim);
-    canvas.addEventListener("pointerdown",e=>{
+    canvas.addEventListener("pointermove", aim);
+
+    canvas.addEventListener("pointerdown", e => {
       e.preventDefault();
       aim(e);
-      if(running)fire();
+
+      if (running && !paused) {
+        fire();
+      }
     });
 
-    document.getElementById("orbsSwap").onclick=swapAmmo;
-
-    document.getElementById("orbsPause").onclick=()=>{
-      if(!running)return;
-      running=false;
-      document.getElementById("orbsPause").textContent="▶ REPRENDRE";
-      document.getElementById("orbsMessage").textContent="PAUSE";
-      document.getElementById("orbsPause").onclick=resume;
-      draw();
-    };
-
-    document.getElementById("orbsExit").onclick=()=>{
-      stopGame();
-      host.innerHTML=`
-        <div class="orbs-intro">
-          <div class="orbs-emblem">✺</div>
-          <h2>Le sanctuaire vous attend</h2>
-          <p>Reprenez votre aventure dans le Temple des Orbes.</p>
-          <button id="orbsStart">ENTRER DANS LE TEMPLE</button>
-        </div>`;
-      document.getElementById("orbsStart").onclick=()=>startLevel(1);
-    };
+    document.getElementById("orbsSwap").onclick = swapAmmo;
+    document.getElementById("orbsPower").onclick = usePower;
+    document.getElementById("orbsPause").onclick = togglePause;
+    document.getElementById("orbsExit").onclick = showIntro;
 
     updateHud();
   }
+
+  /* FIN DE LA PARTIE 1/5 */
+
+  /* =========================================
+     VAULT — TEMPLE DES ORBES
+     MOTEUR V2 — PARTIE 2/5
+     Démarrage, tirs, collisions et combos
+  ========================================= */
+
+  /* VISÉE */
 
   function aim(e) {
-    const rect=canvas.getBoundingClientRect();
-    const x=(e.clientX-rect.left)*W/rect.width;
-    const y=(e.clientY-rect.top)*H/rect.height;
-    angle=Math.atan2(y-CENTER.y,x-CENTER.x);
+    const rect = canvas.getBoundingClientRect();
+
+    const x = (e.clientX - rect.left) * W / rect.width;
+    const y = (e.clientY - rect.top) * H / rect.height;
+
+    angle = Math.atan2(
+      y - CENTER.y,
+      x - CENTER.x
+    );
   }
+
+  /* DÉMARRAGE D'UN NIVEAU */
 
   function startLevel(n) {
-  level=n;
-  speed=42+(level-1)*7;
-  const count=15+(level-1)*3;
 
-  balls=[];
-  shots=[];
-  combo=0;
+    level = n;
 
-  // Créer la chaîne : première bille en tête
-  for(let i=0;i<count;i++) {
-    const p=-i*SPACING;
+    speed = 36 + Math.min(level - 1, 15) * 4.2;
 
-    balls.push({
-      p,
-      visualP:p,
-      color:Math.floor(
-        Math.random()*Math.min(4+Math.floor(level/3),COLORS.length)
-      )
-    });
+    const count = Math.min(
+      15 + (level - 1) * 2,
+      45
+    );
+
+    balls = [];
+    shots = [];
+    effects = [];
+
+    combo = 0;
+    comboTimer = 0;
+    slowTimer = 0;
+
+    activePower = POWER[(level - 1) % POWER.length];
+powerCharges = 1;
+
+    gameOver = false;
+    paused = false;
+    message = "";
+    running = true;
+
+    const colorCount = Math.min(
+      4 + Math.floor((level - 1) / 2),
+      COLORS.length
+    );
+
+    for (let i = 0; i < count; i++) {
+
+const p = -i * SPACING;
+      balls.push({
+        p,
+        targetP: p,
+        visualP: p,
+        color: Math.floor(Math.random() * colorCount)
+      });
+    }
+
+    ammo = randomColor();
+    nextAmmo = randomColor(ammo);
+
+    makeInterface();
+
+    if (raf) {
+      cancelAnimationFrame(raf);
+    }
+
+    lastTime = 0;
+    raf = requestAnimationFrame(loop);
   }
 
-  ammo=randomColor();
-  nextAmmo=randomColor();
-
-  message="";
-  running=true;
-  lastTime=0;
-
-  makeInterface();
-  updateHud();
-
-  if(raf) cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(loop);
-}
+  /* TIR */
 
   function fire() {
-  const shotColor=ammo;
 
-  shots.push({
-    x:CENTER.x+Math.cos(angle)*44,
-    y:CENTER.y+Math.sin(angle)*44,
-    vx:Math.cos(angle)*570,
-    vy:Math.sin(angle)*570,
-    color:shotColor
-  });
+    if (!running || paused || shots.length > 2) {
+      return;
+    }
 
-  ammo=nextAmmo;
-  nextAmmo=randomColor();
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
 
-  updateHud();
-}
-  function swapAmmo() {
-    const temp=ammo;
-    ammo=nextAmmo;
-    nextAmmo=temp;
+    shots.push({
+      x: CENTER.x + dx * 48,
+      y: CENTER.y + dy * 48,
+
+      vx: dx * 690,
+      vy: dy * 690,
+
+      color: ammo,
+      radius: 12
+    });
+
+    ammo = nextAmmo;
+    nextAmmo = randomColor(ammo);
+
     updateHud();
   }
 
-  
+  /* ÉCHANGE DES ORBES */
 
-function resolveMatches(index) {
-  if(index<0 || index>=balls.length) return;
+  function swapAmmo() {
 
-  let start=index;
-  let end=index;
+    if (!running || paused) return;
 
-  const color=balls[index].color;
-  const oldFront=balls[0].p;
+    [ammo, nextAmmo] = [nextAmmo, ammo];
 
-  while(start>0 && balls[start-1].color===color) start--;
-  while(end<balls.length-1 && balls[end+1].color===color) end++;
-
-  const count=end-start+1;
-
-  if(count<3) return;
-
-  const pos=balls[start].visualP;
-  const impact=pointAt(pos);
-
-  // Particules
-  for(let i=0;i<count*5;i++) {
-    const a=Math.random()*Math.PI*2;
-    const velocity=35+Math.random()*110;
-
-    effects.push({
-      type:"particle",
-      x:impact.x,
-      y:impact.y,
-      vx:Math.cos(a)*velocity,
-      vy:Math.sin(a)*velocity,
-      life:.35+Math.random()*.3,
-      max:.65,
-      color:COLORS[color],
-      size:2+Math.random()*4
-    });
+    updateHud();
   }
 
-  // Supprimer les billes
-  balls.splice(start,count);
+  /* PAUSE */
 
-  // Reculer la chaîne et conserver un espacement régulier
-  const gap=count*SPACING;
-  const newFront=oldFront-gap;
+  function togglePause() {
 
-  balls.forEach((b,i)=>{
-    b.p=newFront-i*SPACING;
-  });
+    if (!running && !paused) return;
 
-  score+=count*10;
-  combo++;
+    paused = !paused;
 
-  // Actualiser les couleurs disponibles
-  const available=[...new Set(balls.map(b=>b.color))];
+    const btn = document.getElementById("orbsPause");
 
-  if(available.length) {
-    if(!available.includes(ammo)) ammo=randomColor();
-    if(!available.includes(nextAmmo)) nextAmmo=randomColor();
-  }
-
-  updateHud();
-
-  // Réaction en chaîne
-  if(start>0 && start<balls.length) {
-    if(balls[start-1].color===balls[start].color) {
-      resolveMatches(start-1);
-    }
-  }
-}
-
-
- 
-
-
-function insertBall(shot,index) {
-  if(index<0 || index>=balls.length) return;
-
-  // La nouvelle bille prend la place de la bille touchée
-  const p=balls[index].p;
-  const visualP=balls[index].visualP;
-
-  // Décaler les billes suivantes
-  for(let i=index;i<balls.length;i++) {
-    balls[i].p+=SPACING;
-  }
-
-  // Insérer la bille tirée
-  balls.splice(index,0,{
-    p,
-    visualP,
-    color:shot.color
-  });
-
-  const impact=pointAt(visualP);
-
-  for(let i=0;i<9;i++) {
-    const a=Math.random()*Math.PI*2;
-    const velocity=40+Math.random()*110;
-
-    effects.push({
-      type:"particle",
-      x:impact.x,
-      y:impact.y,
-      vx:Math.cos(a)*velocity,
-      vy:Math.sin(a)*velocity,
-      life:.4+Math.random()*.3,
-      max:.7,
-      color:COLORS[shot.color],
-      size:2+Math.random()*4
-    });
-  }
-
-  resolveMatches(index);
-}
-
-
- 
-
-function update(dt) {
-
-  // La première bille entraîne toute la chaîne
-  if(balls.length) {
-    balls[0].p+=speed*dt;
-
-    for(let i=1;i<balls.length;i++) {
-      balls[i].p=balls[i-1].p-SPACING;
+    if (btn) {
+      btn.textContent = paused
+        ? "▶ REPRENDRE"
+        : "Ⅱ PAUSE";
     }
 
-    // Animation fluide des positions
-    balls.forEach(b=>{
-      const visual=b.visualP ?? b.p;
-      b.visualP=visual+(b.p-visual)*Math.min(1,dt*12);
-    });
+    const msg = document.getElementById("orbsMessage");
 
-    // Défaite si la tête atteint le sanctuaire
-    if(balls[0].p>=path.total) {
-      endGame(false);
+    if (msg) {
+      msg.textContent = paused
+        ? "PAUSE — LE TEMPS EST SUSPENDU"
+        : "PROTÉGEZ LE SANCTUAIRE";
+    }
+
+    if (!paused) {
+
+      lastTime = 0;
+      raf = requestAnimationFrame(loop);
+
+    } else {
+
+      if (raf) cancelAnimationFrame(raf);
+
+      draw();
+    }
+  }
+
+  /* PARTICULES */
+
+  function addBurst(x, y, color, amount = 18) {
+
+    for (let i = 0; i < amount; i++) {
+
+      const a = Math.random() * Math.PI * 2;
+      const v = 45 + Math.random() * 180;
+
+      effects.push({
+        type: "particle",
+
+        x,
+        y,
+
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+
+        life: .35 + Math.random() * .45,
+        max: .8,
+
+        color: COLORS[color] || "#f4d28c",
+
+        size: 2 + Math.random() * 4
+      });
+    }
+  }
+
+  /* ANNEAU DE COMBO */
+
+  function addRing(x, y, label) {
+
+    effects.push({
+      type: "ring",
+      x,
+      y,
+      life: .55,
+      max: .55,
+      label
+    });
+  }
+
+  /* RECHERCHE DU GROUPE IDENTIQUE */
+
+  function groupAt(index) {
+
+    if (index < 0 || index >= balls.length) {
+      return [index, index];
+    }
+
+    const color = balls[index].color;
+
+    let a = index;
+    let b = index;
+
+    while (
+      a > 0 &&
+      balls[a - 1].color === color
+    ) {
+      a--;
+    }
+
+    while (
+      b < balls.length - 1 &&
+      balls[b + 1].color === color
+    ) {
+      b++;
+    }
+
+    return [a, b];
+  }
+
+  /* SUPPRESSION ET COMBOS */
+
+  function resolveMatches(index) {
+
+    let guard = 0;
+
+    while (
+      index >= 0 &&
+      index < balls.length &&
+      guard++ < 12
+    ) {
+
+      const [a, b] = groupAt(index);
+      const count = b - a + 1;
+
+      if (count < 3) break;
+
+      const middle = Math.floor((a + b) / 2);
+      const centerP = balls[middle].visualP;
+      const pos = pointAt(centerP);
+
+      addBurst(
+        pos.x,
+        pos.y,
+        balls[a].color,
+        count * 7
+      );
+
+      addRing(
+        pos.x,
+        pos.y,
+        count >= 5 ? "SUPER COMBO !" : "COMBO !"
+      );
+
+      const removedColor = balls[a].color;
+
+      balls.splice(a, count);
+
+      totalPopped += count;
+
+      combo++;
+      comboTimer = 2.2;
+
+      const multiplier = Math.min(combo, 5);
+
+      score += count * 10 * multiplier;
+
+      if (score > best) {
+        best = score;
+      }
+
+      progress.bestCombo = Math.max(
+        progress.bestCombo,
+        combo
+      );
+
+      /* RAPPROCHEMENT DE LA CHAÎNE */
+
+      for (let i = a; i < balls.length; i++) {
+
+        balls[i].targetP += count * SPACING;
+      }
+
+      /* BONUS DE GROUPE */
+
+      if (count >= 5) {
+        score += 50;
+      }
+
+      if (count >= 7) {
+        score += 100;
+      }
+
+      /* PROCHAIN GROUPE À VÉRIFIER */
+
+      index = Math.max(0, a - 1);
+
+      saveProgress();
+    }
+
+    /* COULEURS DISPONIBLES */
+
+    if (balls.length) {
+
+      const colors = [
+        ...new Set(balls.map(b => b.color))
+      ];
+
+      if (colors.length) {
+
+        if (!colors.includes(ammo)) {
+          ammo = randomColor();
+        }
+
+        if (!colors.includes(nextAmmo)) {
+          nextAmmo = randomColor(ammo);
+        }
+      }
+    }
+
+    updateHud();
+  }
+
+  /* INSERTION D'UNE ORBE DANS LA CHAÎNE */
+
+  function insertBall(shot, hitIndex) {
+
+    const index = Math.max(0, hitIndex);
+
+    const hit = balls[index];
+
+    if (!hit) return;
+
+    let p;
+
+    if (index === 0) {
+
+      p = hit.targetP + SPACING;
+
+    } else {
+
+      p = (
+        balls[index - 1].targetP +
+        hit.targetP
+      ) / 2;
+    }
+
+    const inserted = {
+      p,
+      targetP: p,
+      visualP: p,
+      color: shot.color
+    };
+
+    balls.splice(index, 0, inserted);
+
+    /* RÉORGANISATION DE LA CHAÎNE */
+
+    for (let i = index + 1; i < balls.length; i++) {
+
+      balls[i].targetP =
+        balls[i - 1].targetP - SPACING;
+    }
+
+    const pos = pointAt(
+      Math.max(0, p)
+    );
+
+    addBurst(
+      pos.x,
+      pos.y,
+      shot.color,
+      9
+    );
+
+    resolveMatches(index);
+  }
+
+  /* FIN DE LA PARTIE 2/5 */
+
+  /* =========================================
+     VAULT — TEMPLE DES ORBES
+     MOTEUR V2 — PARTIE 3/5
+     Pouvoirs spéciaux et progression
+  ========================================= */
+
+  /* ATTRIBUTION D'UN POUVOIR */
+
+  function grantPower(power) {
+
+    activePower = power;
+    powerCharges++;
+
+    updateHud();
+  }
+
+  /* UTILISATION DES POUVOIRS */
+
+  function usePower() {
+
+    if (!running || paused || powerCharges <= 0) {
       return;
     }
-  }
 
-  // Déplacement des projectiles
-  for(let i=shots.length-1;i>=0;i--) {
-    const s=shots[i];
+    powerCharges--;
 
-    s.x+=s.vx*dt;
-    s.y+=s.vy*dt;
+    const power = activePower;
 
-    let hit=-1;
+    activePower = null;
 
-    for(let j=0;j<balls.length;j++) {
-      const visual=balls[j].visualP ?? balls[j].p;
-      if(visual<0) continue;
+    switch (power) {
 
-      const pos=pointAt(visual);
+      /* EXPLOSION */
 
-      if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
-        hit=j;
+      case "blast": {
+
+        const center = pointAt(
+          balls.length
+            ? balls[Math.floor(balls.length / 2)].visualP
+            : 0
+        );
+
+        const radius = 145;
+
+        let removed = 0;
+
+        for (let i = balls.length - 1; i >= 0; i--) {
+
+          const pos = pointAt(balls[i].visualP);
+
+          const distance = Math.hypot(
+            pos.x - center.x,
+            pos.y - center.y
+          );
+
+          if (distance <= radius) {
+
+            addBurst(
+              pos.x,
+              pos.y,
+              balls[i].color,
+              5
+            );
+
+            balls.splice(i, 1);
+            removed++;
+          }
+        }
+
+        if (removed > 0) {
+
+          score += removed * 20;
+          totalPopped += removed;
+
+          for (let i = 0; i < balls.length; i++) {
+
+            balls[i].targetP = -i * SPACING;
+balls[i].p = balls[i].targetP;
+balls[i].visualP = balls[i].targetP;
+          }
+
+          addRing(center.x, center.y, "EXPLOSION !");
+
+          saveProgress();
+        }
+
+        break;
+      }
+
+      /* RALENTISSEMENT */
+
+      case "slow": {
+
+        slowTimer = 7;
+
+        addRing(
+          CENTER.x,
+          CENTER.y,
+          "TEMPS RALENTI"
+        );
+
+        break;
+      }
+
+      /* ORBE ARC-EN-CIEL */
+
+      case "rainbow": {
+
+        const target = balls.findIndex(
+          b => b.color === ammo
+        );
+
+        if (target !== -1) {
+
+          const color = balls[target].color;
+
+          const pos = pointAt(
+            balls[target].visualP
+          );
+
+          addBurst(
+            pos.x,
+            pos.y,
+            color,
+            35
+          );
+
+          /* Transforme temporairement le tir
+             en couleur du groupe visé. */
+
+          const rainbowShot = {
+            color,
+            x: CENTER.x,
+            y: CENTER.y
+          };
+
+          insertBall(rainbowShot, target);
+
+        } else {
+
+          score += 100;
+        }
+
+        addRing(
+          CENTER.x,
+          CENTER.y,
+          "ORBE ARC-EN-CIEL"
+        );
+
+        break;
+      }
+
+      /* RETOUR ARRIÈRE */
+
+      case "rewind": {
+
+        const amount = Math.min(
+          160,
+          balls.length * SPACING
+        );
+
+        for (const ball of balls) {
+
+          ball.targetP -= amount;
+          ball.p = Math.min(ball.p, ball.targetP);
+        }
+
+        addRing(
+          CENTER.x,
+          CENTER.y,
+          "RETOUR ARRIÈRE"
+        );
+
         break;
       }
     }
 
-    if(hit>=0) {
-      insertBall(s,hit);
-      shots.splice(i,1);
-      continue;
+    updateHud();
+  }
+
+  /* RÉCOMPENSES DE FIN DE NIVEAU */
+
+  function completeLevel() {
+
+    if (gameOver) return;
+
+    gameOver = true;
+    running = false;
+    paused = false;
+
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
     }
 
-    if(s.x<-30 || s.x>W+30 || s.y<-30 || s.y>H+30) {
-      shots.splice(i,1);
+    progress.wins++;
+
+    const bonus = 250 + level * 50;
+
+    score += bonus;
+
+    if (score > best) {
+      best = score;
+    }
+
+    progress.highestLevel = Math.max(
+      progress.highestLevel,
+      level + 1
+    );
+
+    saveProgress();
+
+    host.innerHTML = `
+      <div class="orbs-result">
+        <div class="orbs-emblem">✦</div>
+
+        <p class="eyebrow">SANCTUAIRE PROTÉGÉ</p>
+
+        <h2>Niveau accompli</h2>
+
+        <p class="muted">
+          La chaîne d'orbes a été neutralisée.
+          Votre progression continue.
+        </p>
+
+        <div class="orbs-result-score">
+          <span>SCORE TOTAL</span>
+          <strong>${score.toLocaleString("fr-FR")}</strong>
+        </div>
+
+        <div class="orbs-result-bonus">
+          +${bonus} points · BONUS DE NIVEAU
+        </div>
+
+        <button id="orbsNextLevel" class="vault-btn">
+          NIVEAU SUIVANT →
+        </button>
+
+        <button id="orbsBackToIntro" class="text-button">
+          RETOUR AU TEMPLE
+        </button>
+      </div>
+    `;
+
+    document
+      .getElementById("orbsNextLevel")
+      ?.addEventListener("click", () => {
+        startLevel(level + 1);
+      });
+
+    document
+      .getElementById("orbsBackToIntro")
+      ?.addEventListener("click", showIntro);
+  }
+
+  /* ÉCHEC DU NIVEAU */
+
+  function failLevel() {
+
+    if (gameOver) return;
+
+    gameOver = true;
+    running = false;
+    paused = false;
+
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    progress.games++;
+
+    saveProgress();
+
+    host.innerHTML = `
+      <div class="orbs-result">
+        <div class="orbs-emblem">✧</div>
+
+        <p class="eyebrow">LE SANCTUAIRE EST MENACÉ</p>
+
+        <h2>La chaîne a atteint le cœur</h2>
+
+        <p class="muted">
+          Le temple n'est pas perdu.
+          Reprenez votre progression et tentez à nouveau.
+        </p>
+
+        <div class="orbs-result-score">
+          <span>SCORE OBTENU</span>
+          <strong>${score.toLocaleString("fr-FR")}</strong>
+        </div>
+
+        <button id="orbsRetry" class="vault-btn">
+          RÉESSAYER
+        </button>
+
+        <button id="orbsBackToIntro" class="text-button">
+          RETOUR AU TEMPLE
+        </button>
+      </div>
+    `;
+
+    document
+      .getElementById("orbsRetry")
+      ?.addEventListener("click", () => {
+        startLevel(level);
+      });
+
+    document
+      .getElementById("orbsBackToIntro")
+      ?.addEventListener("click", showIntro);
+  }
+
+  /* SAUVEGARDE DE LA PROGRESSION */
+
+  function saveProgress() {
+
+    try {
+
+      localStorage.setItem(
+        BEST_KEY,
+        String(best)
+      );
+
+      localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify({
+          level,
+          score,
+          best,
+          totalPopped,
+          progress
+        })
+      );
+
+    } catch (e) {
+
+      console.warn(
+        "VAULT Orbs : sauvegarde impossible",
+        e
+      );
     }
   }
 
-  // Particules
-  effects.forEach(e=>{
-    e.life-=dt;
+  /* CHARGEMENT DE LA PROGRESSION */
 
-    if(e.type==="particle") {
-      e.x+=e.vx*dt;
-      e.y+=e.vy*dt;
+  function loadProgress() {
 
-      e.vx*=Math.pow(.08,dt);
-      e.vy*=Math.pow(.08,dt);
+    try {
+
+      const saved = JSON.parse(
+        localStorage.getItem(SAVE_KEY) || "null"
+      );
+
+      if (!saved) return;
+
+      if (saved.progress) {
+
+        progress = {
+          ...progress,
+          ...saved.progress
+        };
+      }
+
+      if (Number.isFinite(saved.best)) {
+        best = Math.max(best, saved.best);
+      }
+
+      if (Number.isFinite(saved.totalPopped)) {
+        totalPopped = saved.totalPopped;
+      }
+
+    } catch (e) {
+
+      console.warn(
+        "VAULT Orbs : progression illisible",
+        e
+      );
     }
-  });
-
-  effects=effects.filter(e=>e.life>0);
-
-  if(balls.length===0 && shots.length===0) {
-    endGame(true);
   }
-}
 
+  /* FIN DE LA PARTIE 3/5 */
+
+  /* =========================================
+     VAULT — TEMPLE DES ORBES
+     MOTEUR V2 — PARTIE 4/5
+     Physique, collisions et rendu graphique
+  ========================================= */
+
+  /* MISE À JOUR DU MOTEUR */
+
+  function update(dt) {
+
+    const delta = Math.min(dt, 0.035);
+
+    if (comboTimer > 0) {
+      comboTimer -= delta;
+
+      if (comboTimer <= 0) {
+        combo = 0;
+      }
+    }
+
+    if (slowTimer > 0) {
+      slowTimer -= delta;
+    }
+
+    const currentSpeed =
+      speed * (slowTimer > 0 ? 0.42 : 1);
+
+    /* AVANCEMENT DE LA TÊTE DE CHAÎNE */
+
+    if (balls.length > 0) {
+
+      balls[0].targetP += currentSpeed * delta;
+
+      for (let i = 1; i < balls.length; i++) {
+
+        const maxP =
+          balls[i - 1].targetP - SPACING;
+
+        if (balls[i].targetP > maxP) {
+          balls[i].targetP = maxP;
+        }
+      }
+    }
+
+    /* INTERPOLATION VISUELLE */
+
+    for (const ball of balls) {
+
+      ball.p += (
+        ball.targetP - ball.p
+      ) * Math.min(1, delta * 12);
+
+      ball.visualP += (
+        ball.p - ball.visualP
+      ) * Math.min(1, delta * 15);
+    }
+
+    /* PROJECTILES */
+
+    for (let i = shots.length - 1; i >= 0; i--) {
+
+      const shot = shots[i];
+
+      shot.x += shot.vx * delta;
+      shot.y += shot.vy * delta;
+
+      let hitIndex = -1;
+
+      for (let j = 0; j < balls.length; j++) {
+
+        const pos = pointAt(
+          balls[j].visualP
+        );
+
+        const distance = Math.hypot(
+          shot.x - pos.x,
+          shot.y - pos.y
+        );
+
+        if (distance < RADIUS + shot.radius) {
+
+          hitIndex = j;
+          break;
+        }
+      }
+
+      if (hitIndex !== -1) {
+
+        insertBall(shot, hitIndex);
+        shots.splice(i, 1);
+
+        continue;
+      }
+
+      /* PROJECTILE HORS ÉCRAN */
+
+      if (
+        shot.x < -30 ||
+        shot.x > W + 30 ||
+        shot.y < -30 ||
+        shot.y > H + 30
+      ) {
+
+        shots.splice(i, 1);
+      }
+    }
+
+    /* PARTICULES ET EFFETS */
+
+    for (let i = effects.length - 1; i >= 0; i--) {
+
+      const effect = effects[i];
+
+      effect.life -= delta;
+
+      if (effect.type === "particle") {
+
+        effect.x += effect.vx * delta;
+        effect.y += effect.vy * delta;
+
+        effect.vx *= 0.96;
+        effect.vy *= 0.96;
+
+        effect.vy += 45 * delta;
+      }
+
+      if (effect.life <= 0) {
+        effects.splice(i, 1);
+      }
+    }
+
+    /* FIN DE NIVEAU OU ÉCHEC */
+
+    if (balls.length === 0) {
+
+      completeLevel();
+      return;
+    }
+
+    if (balls[0].targetP >= pathLength - 8) {
+
+      failLevel();
+      return;
+    }
+  }
+
+  /* FOND DU TEMPLE */
 
   function drawBackground() {
-    const bg=ctx.createRadialGradient(450,310,30,450,310,620);
-    bg.addColorStop(0,"#30203e");
-    bg.addColorStop(.55,"#171222");
-    bg.addColorStop(1,"#090810");
 
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,W,H);
+    const gradient = ctx.createRadialGradient(
+      CENTER.x,
+      CENTER.y,
+      20,
+      CENTER.x,
+      CENTER.y,
+      620
+    );
 
-    for(let i=0;i<75;i++) {
-      const x=(i*127+43)%W;
-      const y=(i*83+19)%H;
-      ctx.fillStyle=i%4===0?"#d9bd82":"#9d8bb7";
-      ctx.globalAlpha=.25+(i%5)*.1;
+    gradient.addColorStop(0, "#282039");
+    gradient.addColorStop(.55, "#171321");
+    gradient.addColorStop(1, "#0b0a10");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    /* ÉTOILES */
+
+    for (let i = 0; i < 75; i++) {
+
+      const x = (i * 137.5) % W;
+      const y = (i * 83.7) % H;
+
+      const alpha =
+        .2 + Math.sin(performance.now() * .001 + i) * .12;
+
+      ctx.fillStyle =
+        `rgba(226,204,255,${alpha})`;
+
       ctx.beginPath();
-      ctx.arc(x,y,i%3===0?2:1,0,Math.PI*2);
+      ctx.arc(x, y, 1.1, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.globalAlpha=1;
+    /* HALO CENTRAL */
 
-    ctx.strokeStyle="#b8945944";
-    ctx.lineWidth=3;
-    ctx.strokeRect(12,12,W-24,H-24);
+    const halo = ctx.createRadialGradient(
+      CENTER.x,
+      CENTER.y,
+      10,
+      CENTER.x,
+      CENTER.y,
+      155
+    );
 
-    ctx.strokeStyle="#e1c17b44";
-    ctx.lineWidth=1;
-    ctx.strokeRect(20,20,W-40,H-40);
-  }
+    halo.addColorStop(0, "rgba(201,157,255,.17)");
+    halo.addColorStop(1, "rgba(201,157,255,0)");
 
- 
-function drawPath() {
-  ctx.beginPath();
-
-  path.points.forEach((p,i)=>{
-    if(i===0) ctx.moveTo(p.x,p.y);
-    else ctx.lineTo(p.x,p.y);
-  });
-
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
-
-  // Fond extérieur du parcours
-  ctx.strokeStyle="#05040a";
-  ctx.lineWidth=51;
-  ctx.stroke();
-
-  // Pierre ancienne
-  ctx.strokeStyle="#765a3c";
-  ctx.lineWidth=42;
-  ctx.stroke();
-
-  // Relief intérieur
-  ctx.strokeStyle="#b58c5144";
-  ctx.lineWidth=30;
-  ctx.stroke();
-
-  // Ligne décorative
-  ctx.strokeStyle="#e1c17b66";
-  ctx.lineWidth=3;
-  ctx.setLineDash([10,13]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const start=path.points[0];
-  const end=path.points[path.points.length-1];
-
-  // Entrée du parcours
-  ctx.fillStyle="#e7c77f";
-  ctx.beginPath();
-  ctx.arc(start.x,start.y,20,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#100d18";
-  ctx.beginPath();
-  ctx.arc(start.x,start.y,12,0,Math.PI*2);
-  ctx.fill();
-
-  // Sanctuaire final
-  ctx.fillStyle="#ef626d";
-  ctx.beginPath();
-  ctx.arc(end.x,end.y,22,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.strokeStyle="#ffe2a1";
-  ctx.lineWidth=4;
-  ctx.stroke();
-}
-
-function drawOrb(x,y,color,r=RADIUS) {
-  const grad=ctx.createRadialGradient(
-    x-r*.35,y-r*.4,1,x,y,r
-  );
-
-  grad.addColorStop(0,"#ffffff");
-  grad.addColorStop(.2,COLORS[color]);
-  grad.addColorStop(1,"#17101e");
-
-  ctx.shadowColor=COLORS[color];
-  ctx.shadowBlur=17;
-  ctx.fillStyle=grad;
-
-  ctx.beginPath();
-  ctx.arc(x,y,r,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.shadowBlur=0;
-  ctx.strokeStyle="#ffffffbb";
-  ctx.lineWidth=2;
-  ctx.stroke();
-
-  // Reflet lumineux
-  ctx.fillStyle="#ffffff88";
-  ctx.beginPath();
-  ctx.arc(x-r*.3,y-r*.35,r*.2,0,Math.PI*2);
-  ctx.fill();
-}
-
-function drawLauncher() {
-  // Halo du sanctuaire
-  const halo=ctx.createRadialGradient(
-    CENTER.x,CENTER.y,8,CENTER.x,CENTER.y,115
-  );
-
-  halo.addColorStop(0,"#d7ad6544");
-  halo.addColorStop(1,"#a77bd900");
-
-  ctx.fillStyle=halo;
-  ctx.beginPath();
-  ctx.arc(CENTER.x,CENTER.y,115,0,Math.PI*2);
-  ctx.fill();
-
-  // Base du lanceur
-  ctx.fillStyle="#19121f";
-  ctx.strokeStyle="#d2ae6c";
-  ctx.lineWidth=6;
-
-  ctx.beginPath();
-  ctx.arc(CENTER.x,CENTER.y,43,0,Math.PI*2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Canon rotatif
-  ctx.save();
-  ctx.translate(CENTER.x,CENTER.y);
-  ctx.rotate(angle);
-
-  ctx.fillStyle="#d0aa67";
-  ctx.strokeStyle="#fff0bd";
-  ctx.lineWidth=3;
-
-  ctx.beginPath();
-  ctx.roundRect(0,-13,62,26,7);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle="#382444";
-  ctx.beginPath();
-  ctx.arc(53,0,11,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.restore();
-
-  // Centre du lanceur
-  ctx.fillStyle="#e7c77f";
-  ctx.beginPath();
-  ctx.arc(CENTER.x,CENTER.y,23,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.strokeStyle="#fff1c4";
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  drawOrb(CENTER.x,CENTER.y,ammo,15);
-}
-
-function draw() {
-  drawBackground();
-  drawPath();
-
-  // Orbes du parcours
-  balls.forEach(b=>{
-    const visual=b.visualP ?? b.p;
-    if(visual<0 || visual>path.total) return;
-
-    const p=pointAt(visual);
-    drawOrb(p.x,p.y,b.color);
-  });
-
-  // Projectiles
-  shots.forEach(s=>drawOrb(s.x,s.y,s.color,13));
-
-  // Effets visuels
-  effects.forEach(e=>{
-    const progress=1-e.life/e.max;
-
-    ctx.save();
-    ctx.globalAlpha=Math.max(0,e.life/e.max);
-
-    if(e.type==="particle") {
-      ctx.fillStyle=e.color;
-      ctx.shadowColor=e.color;
-      ctx.shadowBlur=14;
-
-      ctx.beginPath();
-      ctx.arc(
-        e.x,e.y,
-        e.size*(1-progress*.6),
-        0,Math.PI*2
-      );
-      ctx.fill();
-    }
-
-    if(e.type==="combo") {
-      const radius=25+progress*85;
-
-      ctx.strokeStyle="#f5d28a";
-      ctx.lineWidth=4*(1-progress)+1;
-      ctx.shadowColor="#f5d28a";
-      ctx.shadowBlur=22;
-
-      ctx.beginPath();
-      ctx.arc(e.x,e.y,radius,0,Math.PI*2);
-      ctx.stroke();
-
-      ctx.textAlign="center";
-      ctx.fillStyle="#ffe5a7";
-      ctx.font="bold 24px Cinzel,serif";
-
-      ctx.fillText(
-        e.count>=4?"COMBO ×"+e.count:"+"+e.count*10,
-        e.x,
-        e.y-30-progress*35
-      );
-    }
-
-    if(e.type==="impact") {
-      ctx.strokeStyle="#fff0b0";
-      ctx.lineWidth=4;
-      ctx.shadowColor="#fff0b0";
-      ctx.shadowBlur=18;
-
-      ctx.beginPath();
-      ctx.arc(e.x,e.y,12+progress*25,0,Math.PI*2);
-      ctx.stroke();
-    }
-
-    ctx.restore();
-  });
-
-  drawLauncher();
-
-  // Fin de partie
-  if(!running && message) {
-    ctx.fillStyle="#090711bb";
-    ctx.fillRect(0,0,W,H);
-
-    ctx.textAlign="center";
-    ctx.fillStyle="#f0d9a4";
-    ctx.font="bold 34px Cinzel,serif";
-    ctx.fillText(message,W/2,H/2-12);
-
-    ctx.fillStyle="#ffffffcc";
-    ctx.font="18px sans-serif";
-    ctx.fillText(
-      balls.length===0
-        ?"Le sanctuaire est protégé !"
-        :"La chaîne a atteint le sanctuaire.",
-      W/2,H/2+27
+    ctx.fillStyle = halo;
+    ctx.fillRect(
+      CENTER.x - 170,
+      CENTER.y - 170,
+      340,
+      340
     );
   }
-}
 
+  /* CHEMIN DES ORBES */
+
+  function drawPath() {
+
+    ctx.save();
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    /* OMBRE */
+
+    ctx.beginPath();
+
+    path.forEach((point, i) => {
+
+      if (i === 0) {
+        ctx.moveTo(point.x, point.y);
+      } else {
+        ctx.lineTo(point.x, point.y);
+      }
+    });
+
+    ctx.lineWidth = 48;
+    ctx.strokeStyle = "#09080e";
+    ctx.stroke();
+
+    /* PIERRE */
+
+    ctx.lineWidth = 40;
+    ctx.strokeStyle = "#30283b";
+    ctx.stroke();
+
+    /* FILET DORÉ */
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(216,187,122,.65)";
+    ctx.stroke();
+
+    /* AXE CENTRAL */
+
+    ctx.setLineDash([5, 12]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(240,220,169,.25)";
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.restore();
+  }
+
+  /* DESSIN D'UNE ORBE */
+
+  function drawOrb(x, y, colorIndex, radius = RADIUS) {
+
+    const color =
+      COLORS[colorIndex] || COLORS[0];
+
+    ctx.save();
+
+    /* OMBRE */
+
+    ctx.beginPath();
+    ctx.arc(x + 2, y + 3, radius + 1, 0, Math.PI * 2);
+
+    ctx.fillStyle = "rgba(0,0,0,.45)";
+    ctx.fill();
+
+    /* CORPS */
+
+    const gradient = ctx.createRadialGradient(
+      x - radius * .4,
+      y - radius * .45,
+      1,
+      x,
+      y,
+      radius * 1.2
+    );
+
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(.18, color);
+    gradient.addColorStop(1, "#17121f");
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    /* CONTOUR */
+
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.stroke();
+
+    /* REFLET */
+
+    ctx.beginPath();
+    ctx.arc(
+      x - radius * .35,
+      y - radius * .38,
+      radius * .22,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* LANCEUR CENTRAL */
+
+  function drawLauncher() {
+
+    ctx.save();
+
+    /* AURA */
+
+    const aura = ctx.createRadialGradient(
+      CENTER.x,
+      CENTER.y,
+      12,
+      CENTER.x,
+      CENTER.y,
+      85
+    );
+
+    aura.addColorStop(0, "rgba(240,220,169,.22)");
+    aura.addColorStop(1, "rgba(240,220,169,0)");
+
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(CENTER.x, CENTER.y, 85, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* BASE */
+
+    ctx.beginPath();
+    ctx.arc(CENTER.x, CENTER.y, 43, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#17131f";
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#d8bb7a";
+    ctx.stroke();
+
+    /* AXE */
+
+    ctx.translate(CENTER.x, CENTER.y);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(55, 0);
+
+    ctx.lineWidth = 13;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#b99b62";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(55, 0, 8, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#f0dca9";
+    ctx.fill();
+
+    ctx.restore();
+
+    drawOrb(
+      CENTER.x,
+      CENTER.y,
+      ammo,
+      17
+    );
+  }
+
+  /* EFFETS VISUELS */
+
+  function drawEffects() {
+
+    for (const effect of effects) {
+
+      const ratio = Math.max(
+        0,
+        effect.life / effect.max
+      );
+
+      if (effect.type === "particle") {
+
+        ctx.globalAlpha = ratio;
+
+        ctx.beginPath();
+        ctx.arc(
+          effect.x,
+          effect.y,
+          effect.size * ratio,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fillStyle = effect.color;
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
+      }
+
+      if (effect.type === "ring") {
+
+        const progressValue = 1 - ratio;
+
+        ctx.beginPath();
+
+        ctx.arc(
+          effect.x,
+          effect.y,
+          20 + progressValue * 75,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.lineWidth = 3 * ratio;
+        ctx.strokeStyle =
+          `rgba(240,220,169,${ratio})`;
+
+        ctx.stroke();
+
+        ctx.globalAlpha = ratio;
+
+        ctx.font = "bold 15px Cinzel, serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f0dca9";
+
+        ctx.fillText(
+          effect.label,
+          effect.x,
+          effect.y - 35 - progressValue * 25
+        );
+
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  /* RENDU COMPLET */
+
+  function draw() {
+
+    if (!canvas || !ctx) return;
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawBackground();
+    drawPath();
+
+    /* ORBES DE LA CHAÎNE */
+
+    for (const ball of balls) {
+
+      const pos = pointAt(
+        ball.visualP
+      );
+
+      drawOrb(
+        pos.x,
+        pos.y,
+        ball.color
+      );
+    }
+
+    /* PROJECTILES */
+
+    for (const shot of shots) {
+
+      drawOrb(
+        shot.x,
+        shot.y,
+        shot.color,
+        shot.radius
+      );
+    }
+
+    drawEffects();
+    drawLauncher();
+
+    /* ZONE DE PAUSE */
+
+    if (paused) {
+
+      ctx.fillStyle = "rgba(8,7,12,.68)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 35px Cinzel, serif";
+      ctx.fillStyle = "#f0dca9";
+
+      ctx.fillText(
+        "PAUSE",
+        CENTER.x,
+        CENTER.y
+      );
+    }
+  }
+
+  /* FIN DE LA PARTIE 4/5 */
+
+  /* =========================================
+     VAULT — TEMPLE DES ORBES
+     MOTEUR V2 — PARTIE 5/5
+     Boucle, accueil et initialisation
+  ========================================= */
+
+  /* BOUCLE PRINCIPALE */
 
   function loop(timestamp) {
-    if(!running)return;
 
-    if(!lastTime)lastTime=timestamp;
-    const dt=Math.min((timestamp-lastTime)/1000,.04);
-    lastTime=timestamp;
+    if (!running || paused || gameOver) {
+      return;
+    }
+
+    if (!lastTime) {
+      lastTime = timestamp;
+    }
+
+    const dt = Math.min(
+      (timestamp - lastTime) / 1000,
+      0.035
+    );
+
+    lastTime = timestamp;
 
     update(dt);
     draw();
 
-    if(running)raf=requestAnimationFrame(loop);
-  }
-
-  function endGame(won) {
-    running=false;
-    message=won?"SANCTUAIRE PROTÉGÉ":"LE SANCTUAIRE EST PERDU";
-
-    draw();
-
-    const msg=document.getElementById("orbsMessage");
-    if(msg)msg.textContent=won?"NIVEAU TERMINÉ !":"PARTIE TERMINÉE";
-
-    const controls=document.querySelector(".orbs-controls");
-
-    if(controls) {
-      const button=document.createElement("button");
-      button.textContent=won?"NIVEAU SUIVANT →":"RÉESSAYER";
-      button.onclick=()=>{
-        startLevel(won?level+1:level);
-      };
-      controls.prepend(button);
+    if (running && !paused && !gameOver) {
+      raf = requestAnimationFrame(loop);
     }
-
-    if(raf)cancelAnimationFrame(raf);
-    raf=null;
   }
 
-  function resume() {
-    if(running)return;
-    running=true;
-    lastTime=0;
-
-    const btn=document.getElementById("orbsPause");
-    if(btn) {
-      btn.textContent="Ⅱ PAUSE";
-      btn.onclick=()=>{
-        running=false;
-        btn.textContent="▶ REPRENDRE";
-        btn.onclick=resume;
-        document.getElementById("orbsMessage").textContent="PAUSE";
-        draw();
-      };
-    }
-
-    raf=requestAnimationFrame(loop);
-    document.getElementById("orbsMessage").textContent="PROTÉGEZ LE SANCTUAIRE";
-  }
+  /* QUITTER UNE PARTIE */
 
   function stopGame() {
-    running=false;
-    if(raf)cancelAnimationFrame(raf);
-    raf=null;
+
+    running = false;
+    paused = false;
+    gameOver = true;
+
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    showIntro();
   }
 
-  // Premier bouton de démarrage
-  const start=document.getElementById("orbsStart");
-  if(start)start.onclick=()=>startLevel(1);
+  /* ÉCRAN D'ACCUEIL */
+
+  function showIntro() {
+
+    running = false;
+    paused = false;
+    gameOver = false;
+
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    loadProgress();
+
+    host.innerHTML = `
+      <div class="orbs-intro">
+
+        <div class="orbs-emblem">✺</div>
+
+        <p class="eyebrow">
+          ARCHIVE Nº 03 · ARCADE
+        </p>
+
+        <h2>Le sanctuaire vous attend</h2>
+
+        <p class="muted">
+          Une chaîne d'orbes approche.
+          Préparez votre lanceur et empêchez-la
+          d'atteindre le cœur du temple.
+        </p>
+
+        <div class="orbs-intro-stats">
+
+          <div>
+            <span>MEILLEUR SCORE</span>
+            <strong>${best.toLocaleString("fr-FR")}</strong>
+          </div>
+
+          <div>
+            <span>NIVEAU DÉBLOQUÉ</span>
+            <strong>${progress.highestLevel}</strong>
+          </div>
+
+          <div>
+            <span>ORbes DÉTRUITES</span>
+            <strong>${totalPopped.toLocaleString("fr-FR")}</strong>
+          </div>
+
+        </div>
+
+        <button id="orbsStart" class="vault-btn">
+          ENTRER DANS LE TEMPLE
+        </button>
+
+        <p class="orbs-help">
+          Visez avec votre souris ou votre doigt.
+          Touchez le terrain pour tirer.
+          Formez des groupes de 3 orbes ou plus.
+        </p>
+
+      </div>
+    `;
+
+    document
+      .getElementById("orbsStart")
+      ?.addEventListener("click", () => {
+
+        const nextLevel = Math.max(
+          1,
+          progress.highestLevel
+        );
+
+        score = 0;
+        totalPopped = 0;
+
+        startLevel(nextLevel);
+      });
+  }
+
+  /* COMMANDES FINALES */
+
+  function bindFinalControls() {
+
+    const exit = document.getElementById("orbsExit");
+
+    if (exit) {
+      exit.addEventListener("click", stopGame);
+    }
+  }
+
+  /* SAUVEGARDE AUTOMATIQUE DU RECORD */
+
+  function saveBest() {
+
+    if (score > best) {
+
+      best = score;
+
+      try {
+        localStorage.setItem(
+          BEST_KEY,
+          String(best)
+        );
+      } catch (e) {}
+    }
+  }
+
+  /* INITIALISATION */
+
+  loadProgress();
+
+  showIntro();
+
+  /* FIN DU MOTEUR V2 */
 
 })();
+
 
