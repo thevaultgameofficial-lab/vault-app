@@ -5417,8 +5417,7 @@ try {
     combo=0;
 
     for(let i=0;i<count;i++) {
-  const p=-(count-i)*SPACING;
-
+const p=-i*SPACING;
   balls.push({
     p,
     visualP:p,
@@ -5465,11 +5464,13 @@ try {
 
   
 
+
 function resolveMatches(index) {
   if(index<0 || index>=balls.length) return;
 
   let start=index;
   let end=index;
+
   const color=balls[index].color;
 
   while(start>0 && balls[start-1].color===color) start--;
@@ -5479,41 +5480,66 @@ function resolveMatches(index) {
 
   if(count<3) return;
 
-  const pos=balls[start].visualP;
-  const impact=pointAt(pos);
+  // Position moyenne du groupe
+  let centerX=0;
+  let centerY=0;
 
-  // Particules de disparition
-  for(let i=0;i<count*4;i++) {
-    const a=Math.random()*Math.PI*2;
-    const velocity=35+Math.random()*100;
-
-    effects.push({
-      type:"particle",
-      x:impact.x,
-      y:impact.y,
-      vx:Math.cos(a)*velocity,
-      vy:Math.sin(a)*velocity,
-      life:.35+Math.random()*.3,
-      max:.65,
-      color:COLORS[color],
-      size:2+Math.random()*4
-    });
+  for(let i=start;i<=end;i++) {
+    const pos=pointAt(balls[i].visualP);
+    centerX+=pos.x;
+    centerY+=pos.y;
   }
 
-  // Supprimer les billes
-  balls.splice(start,count);
+  centerX/=count;
+  centerY/=count;
 
-  // Rapprocher progressivement celles situées derrière
-  const gap=count*SPACING;
+  // Particules réparties sur les orbes
+  for(let i=start;i<=end;i++) {
+    const pos=pointAt(balls[i].visualP);
 
-  for(let i=0;i<start;i++) {
-    balls[i].p+=gap;
+    for(let j=0;j<5;j++) {
+      const a=Math.random()*Math.PI*2;
+      const velocity=45+Math.random()*110;
+
+      effects.push({
+        type:"particle",
+        x:pos.x,
+        y:pos.y,
+        vx:Math.cos(a)*velocity,
+        vy:Math.sin(a)*velocity,
+        life:.4+Math.random()*.25,
+        max:.65,
+        color:COLORS[color],
+        size:2+Math.random()*4
+      });
+    }
   }
 
-  score+=count*10;
+  // Effet visuel du combo
   combo++;
 
+  effects.push({
+    type:"combo",
+    x:centerX,
+    y:centerY,
+    life:.75,
+    max:.75,
+    count
+  });
+
+  // Suppression du groupe
+  balls.splice(start,count);
+
+  // Récompense
+  score+=count*10;
+
+  if(count>=4) score+=20;
+  if(count>=5) score+=50;
+
   updateHud();
+
+  // Les orbes restantes se rapprochent naturellement
+  // grâce à l'interpolation de la fonction update().
 
   // Réaction en chaîne
   if(start>0 && start<balls.length) {
@@ -5522,10 +5548,6 @@ function resolveMatches(index) {
     }
   }
 }
-
-
- 
-
 
 function insertBall(shot,index) {
   if(index<0 || index>=balls.length) return;
@@ -5628,18 +5650,25 @@ function update(dt) {
   }
 
   // Particules
-  effects.forEach(e=>{
-    e.life-=dt;
+ for(let i=effects.length-1;i>=0;i--) {
+  const e=effects[i];
 
-    if(e.type==="particle") {
-      e.x+=e.vx*dt;
-      e.y+=e.vy*dt;
-      e.vx*=Math.pow(.08,dt);
-      e.vy*=Math.pow(.08,dt);
-    }
-  });
+  e.life-=dt;
 
-  effects=effects.filter(e=>e.life>0);
+  if(e.type==="particle") {
+    e.x+=e.vx*dt;
+    e.y+=e.vy*dt;
+
+    const friction=Math.pow(.08,dt);
+
+    e.vx*=friction;
+    e.vy*=friction;
+  }
+
+  if(e.life<=0) {
+    effects.splice(i,1);
+  }
+}
 
   if(balls.length===0 && shots.length===0) {
     endGame(true);
