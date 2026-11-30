@@ -3531,3 +3531,112 @@ body.portal-transition::after {
   }
 }
 
+/* ORBS — PLEIN ÉCRAN : CIRCUIT À GAUCHE, MENU À DROITE */
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #orbsView .orbs-game:fullscreen {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    display: block;
+    background: #080910;
+  }
+
+  /* Circuit : réserve une colonne de 125px à droite */
+  #orbsView .orbs-game:fullscreen #orbsCanvas {
+    position: absolute;
+    top: 50%;
+    left: calc((100vw - 125px) / 2);
+    transform: translate(-50%, -50%);
+    width: min(calc(100vw - 125px), 193.55dvh);
+    height: auto;
+    max-width: calc(100vw - 125px);
+    max-height: 100dvh;
+    aspect-ratio: 1200 / 620;
+    display: block;
+  }
+
+  /* Colonne latérale */
+  #orbsView .orbs-game:fullscreen .orbs-hud {
+    position: absolute;
+    z-index: 5;
+    top: 8px;
+    right: 7px;
+    left: auto;
+    width: 111px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 7px;
+    background: rgba(10,8,17,.88);
+    border: 1px solid rgba(216,187,122,.35);
+    border-radius: 10px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item small {
+    font-size: 8px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item strong {
+    font-size: 13px;
+  }
+
+  /* Commandes dans la colonne de droite */
+  #orbsView .orbs-game:fullscreen .orbs-controls {
+    position: absolute;
+    z-index: 6;
+    left: auto;
+    right: 7px;
+    width: 111px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 7px;
+    background: rgba(10,8,17,.88);
+    border: 1px solid rgba(216,187,122,.35);
+    border-radius: 10px;
+  }
+
+  /* Premier groupe : échanger, pause, quitter */
+  #orbsView .orbs-game:fullscreen > .orbs-controls:nth-of-type(2) {
+    bottom: 8px;
+    top: auto;
+  }
+
+  /* Second groupe : plein écran */
+  #orbsView .orbs-game:fullscreen > .orbs-controls:nth-of-type(4) {
+    top: auto;
+    bottom: 8px;
+    right: 7px;
+    transform: translateY(-100%);
+    margin-bottom: 48px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-controls button {
+    width: 100%;
+    min-height: 28px;
+    padding: 5px 3px;
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-help,
+  #orbsView .orbs-game:fullscreen .orbs-message {
+    display: none;
+  }
+}
