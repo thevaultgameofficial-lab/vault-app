@@ -5458,11 +5458,19 @@ document.addEventListener("fullscreenchange", () => {
   }
 
   function aim(e) {
-    const rect=canvas.getBoundingClientRect();
-    const x=(e.clientX-rect.left)*W/rect.width;
-    const y=(e.clientY-rect.top)*H/rect.height;
-    angle=Math.atan2(y-CENTER.y,x-CENTER.x);
-  }
+  const rect = canvas.getBoundingClientRect();
+
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+
+  angle = Math.atan2(
+    y - CENTER.y,
+    x - CENTER.x
+  );
+}
 
   function startLevel(n) {
    const keepFullscreen = !!document.fullscreenElement;
