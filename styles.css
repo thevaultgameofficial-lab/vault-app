@@ -2220,3 +2220,162 @@ body.portal-transition::after {
     0 15px 40px #0009,
     0 0 30px #a77bd966;
 }
+
+
+/* =========================================
+   VAULT — TEMPLE DES ORBES
+========================================= */
+
+.orbs-game-card {
+  overflow: hidden;
+  border: 1px solid #a7834e88;
+  background: linear-gradient(145deg,#21172e,#100d18);
+}
+
+#orbsContent {
+  width: 100%;
+}
+
+.orbs-intro {
+  padding: 38px 20px;
+  text-align: center;
+}
+
+.orbs-emblem {
+  color: #e8c77d;
+  font-size: 75px;
+  text-shadow: 0 0 30px #a77bd9;
+}
+
+.orbs-intro h2 {
+  color: #f0d9a4;
+  font-family: Cinzel,serif;
+}
+
+.orbs-intro p {
+  max-width: 430px;
+  margin: 12px auto 24px;
+  color: #b8acbf;
+  line-height: 1.7;
+}
+
+#orbsStart {
+  padding: 14px 24px;
+  border: 1px solid #d5b36c;
+  border-radius: 6px;
+  background: linear-gradient(135deg,#9b7741,#60452b);
+  color: #fff3d4;
+  font: 700 12px Cinzel,serif;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+.orbs-game {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #9c794b88;
+  border-radius: 10px;
+  background: #100d18;
+}
+
+.orbs-hud {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  padding: 12px;
+  background: #17121f;
+  border-bottom: 1px solid #9c794b55;
+}
+
+.orbs-hud-item {
+  text-align: center;
+}
+
+.orbs-hud-item small {
+  display: block;
+  color: #aa9bb5;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.orbs-hud-item strong {
+  display: block;
+  margin-top: 5px;
+  color: #f0d9a4;
+  font: 700 19px Cinzel,serif;
+}
+
+#orbsCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 900 / 620;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.orbs-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  background: #17121f;
+  border-top: 1px solid #9c794b55;
+}
+
+.orbs-controls button {
+  padding: 10px 15px;
+  border: 1px solid #a7834e88;
+  border-radius: 5px;
+  background: #241a30;
+  color: #f0d9a4;
+  font: 11px Cinzel,serif;
+  cursor: pointer;
+}
+
+.orbs-controls button:active {
+  transform: scale(.96);
+  background: #49304f;
+}
+
+.orbs-help {
+  padding: 10px;
+  color: #a99caf;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.orbs-message {
+  padding: 14px;
+  color: #f0d9a4;
+  text-align: center;
+  font-family: Cinzel,serif;
+}
+
+@media(max-width:520px) {
+  .orbs-hud {
+    gap: 3px;
+    padding: 9px 4px;
+  }
+
+  .orbs-hud-item strong {
+    font-size: 16px;
+  }
+
+  .orbs-hud-item small {
+    font-size: 8px;
+  }
+
+  .orbs-controls {
+    gap: 7px;
+    padding: 9px 5px;
+  }
+
+  .orbs-controls button {
+    padding: 10px;
+    font-size: 9px;
+  }
+}
