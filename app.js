@@ -5713,23 +5713,36 @@ function update(dt) {
     return;
   }
 
-  // Déplacement des tirs
-  for(let i=shots.length-1;i>=0;i--) {
-    const s=shots[i];
+  // Déplacement des tirs — collision avec la bille la plus proche
+for(let i=shots.length-1;i>=0;i--) {
+  const s=shots[i];
 
-    s.x+=s.vx*dt;
-    s.y+=s.vy*dt;
+  s.x+=s.vx*dt;
+  s.y+=s.vy*dt;
 
-    let hit=-1;
+  let hit=-1;
+  let minDistance=Infinity;
 
-    for(let j=0;j<balls.length;j++) {
-      const pos=pointAt(balls[j].visualP);
+  for(let j=0;j<balls.length;j++) {
+    const pos=pointAt(balls[j].visualP);
+    const distance=Math.hypot(s.x-pos.x,s.y-pos.y);
 
-      if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
-        hit=j;
-        break;
-      }
+    if(distance<RADIUS*2+5 && distance<minDistance) {
+      minDistance=distance;
+      hit=j;
     }
+  }
+
+  if(hit>=0) {
+    insertBall(s,hit);
+    shots.splice(i,1);
+    continue;
+  }
+
+  if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30) {
+    shots.splice(i,1);
+  }
+}
 
     if(hit>=0) {
       insertBall(s,hit);
