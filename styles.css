@@ -3640,3 +3640,103 @@ body.portal-transition::after {
     display: none;
   }
 }
+
+/* ================================
+   VAULT PROFILE HUB
+================================ */
+
+#vaultProfileHub {
+  margin-top: 24px;
+}
+
+.vault-hub-title {
+  text-align: center;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  color: #c4a6ff;
+  margin-bottom: 6px;
+}
+
+.vault-hub-subtitle {
+  text-align: center;
+  opacity: 0.65;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+}
+
+.vault-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vault-hub-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 105px;
+  padding: 14px 8px;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(167, 139, 250, 0.08),
+    rgba(20, 20, 27, 0.85)
+  );
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.vault-hub-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(167, 139, 250, 0.65);
+  background: rgba(167, 139, 250, 0.13);
+}
+
+.vault-hub-icon {
+  font-size: 1.8rem;
+}
+
+.vault-hub-item span:last-child {
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+#vaultProfileBack {
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 12px;
+  background: rgba(167, 139, 250, 0.08);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+#vaultProfileCategoryTitle {
+  color: #c4a6ff;
+  margin-bottom: 20px;
+}
+
+#vaultProfileCategoryContent {
+  width: 100%;
+}
+
+@media (max-width: 420px) {
+  .vault-hub-grid {
+    gap: 8px;
+  }
+
+  .vault-hub-item {
+    min-height: 90px;
+    padding: 10px 5px;
+  }
+
+  .vault-hub-icon {
+    font-size: 1.5rem;
+  }
+}
