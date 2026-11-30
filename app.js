@@ -5678,185 +5678,217 @@ function update(dt) {
     ctx.strokeRect(20,20,W-40,H-40);
   }
 
-  function drawPath() {
-    ctx.beginPath();
+ 
+function drawPath() {
+  ctx.beginPath();
 
-    path.points.forEach((p,i)=>{
-      if(i===0)ctx.moveTo(p.x,p.y);
-      else ctx.lineTo(p.x,p.y);
-    });
+  path.points.forEach((p,i)=>{
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
 
-    ctx.lineCap="round";
-    ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
 
-    ctx.strokeStyle="#05040a";
-    ctx.lineWidth=43;
-    ctx.stroke();
+  // Fond extérieur du parcours
+  ctx.strokeStyle="#05040a";
+  ctx.lineWidth=51;
+  ctx.stroke();
 
-    ctx.strokeStyle="#765a3c";
-    ctx.lineWidth=34;
-    ctx.stroke();
+  // Pierre ancienne
+  ctx.strokeStyle="#765a3c";
+  ctx.lineWidth=42;
+  ctx.stroke();
 
-    ctx.strokeStyle="#b58c5144";
-    ctx.lineWidth=24;
-    ctx.stroke();
+  // Relief intérieur
+  ctx.strokeStyle="#b58c5144";
+  ctx.lineWidth=30;
+  ctx.stroke();
 
-    ctx.strokeStyle="#e1c17b55";
-    ctx.lineWidth=2;
-    ctx.setLineDash([8,12]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+  // Ligne décorative
+  ctx.strokeStyle="#e1c17b66";
+  ctx.lineWidth=3;
+  ctx.setLineDash([10,13]);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-    const start=path.points[0];
-    const end=path.points[path.points.length-1];
+  const start=path.points[0];
+  const end=path.points[path.points.length-1];
 
-    ctx.fillStyle="#e7c77f";
-    ctx.beginPath();
-    ctx.arc(start.x,start.y,17,0,Math.PI*2);
-    ctx.fill();
+  // Entrée du parcours
+  ctx.fillStyle="#e7c77f";
+  ctx.beginPath();
+  ctx.arc(start.x,start.y,20,0,Math.PI*2);
+  ctx.fill();
 
-    ctx.fillStyle="#100d18";
-    ctx.beginPath();
-    ctx.arc(start.x,start.y,10,0,Math.PI*2);
-    ctx.fill();
+  ctx.fillStyle="#100d18";
+  ctx.beginPath();
+  ctx.arc(start.x,start.y,12,0,Math.PI*2);
+  ctx.fill();
 
-    ctx.fillStyle="#ef626d";
-    ctx.beginPath();
-    ctx.arc(end.x,end.y,19,0,Math.PI*2);
-    ctx.fill();
+  // Sanctuaire final
+  ctx.fillStyle="#ef626d";
+  ctx.beginPath();
+  ctx.arc(end.x,end.y,22,0,Math.PI*2);
+  ctx.fill();
 
-    ctx.strokeStyle="#ffe2a1";
-    ctx.lineWidth=3;
-    ctx.stroke();
-  }
+  ctx.strokeStyle="#ffe2a1";
+  ctx.lineWidth=4;
+  ctx.stroke();
+}
 
-  function drawOrb(x,y,color,r=RADIUS) {
-    const grad=ctx.createRadialGradient(
-      x-r*.35,y-r*.4,1,x,y,r
-    );
+function drawOrb(x,y,color,r=RADIUS) {
+  const grad=ctx.createRadialGradient(
+    x-r*.35,y-r*.4,1,x,y,r
+  );
 
-    grad.addColorStop(0,"#ffffff");
-    grad.addColorStop(.2,COLORS[color]);
-    grad.addColorStop(1,"#17101e");
+  grad.addColorStop(0,"#ffffff");
+  grad.addColorStop(.2,COLORS[color]);
+  grad.addColorStop(1,"#17101e");
 
-    ctx.shadowColor=COLORS[color];
-    ctx.shadowBlur=13;
-    ctx.fillStyle=grad;
-    ctx.beginPath();
-    ctx.arc(x,y,r,0,Math.PI*2);
-    ctx.fill();
+  ctx.shadowColor=COLORS[color];
+  ctx.shadowBlur=17;
+  ctx.fillStyle=grad;
 
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="#ffffff99";
-    ctx.lineWidth=1.5;
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
 
-  function drawLauncher() {
-    // Halo du sanctuaire
-    const halo=ctx.createRadialGradient(
-      CENTER.x,CENTER.y,8,CENTER.x,CENTER.y,100
-    );
+  ctx.shadowBlur=0;
+  ctx.strokeStyle="#ffffffbb";
+  ctx.lineWidth=2;
+  ctx.stroke();
 
-    halo.addColorStop(0,"#d7ad6533");
-    halo.addColorStop(1,"#a77bd900");
+  // Reflet lumineux
+  ctx.fillStyle="#ffffff88";
+  ctx.beginPath();
+  ctx.arc(x-r*.3,y-r*.35,r*.2,0,Math.PI*2);
+  ctx.fill();
+}
 
-    ctx.fillStyle=halo;
-    ctx.beginPath();
-    ctx.arc(CENTER.x,CENTER.y,100,0,Math.PI*2);
-    ctx.fill();
+function drawLauncher() {
+  // Halo du sanctuaire
+  const halo=ctx.createRadialGradient(
+    CENTER.x,CENTER.y,8,CENTER.x,CENTER.y,115
+  );
 
-    // Base du lanceur
-    ctx.fillStyle="#19121f";
-    ctx.strokeStyle="#d2ae6c";
-    ctx.lineWidth=5;
+  halo.addColorStop(0,"#d7ad6544");
+  halo.addColorStop(1,"#a77bd900");
 
-    ctx.beginPath();
-    ctx.arc(CENTER.x,CENTER.y,39,0,Math.PI*2);
-    ctx.fill();
-    ctx.stroke();
+  ctx.fillStyle=halo;
+  ctx.beginPath();
+  ctx.arc(CENTER.x,CENTER.y,115,0,Math.PI*2);
+  ctx.fill();
 
-    // Canon rotatif
-    ctx.save();
-    ctx.translate(CENTER.x,CENTER.y);
-    ctx.rotate(angle);
+  // Base du lanceur
+  ctx.fillStyle="#19121f";
+  ctx.strokeStyle="#d2ae6c";
+  ctx.lineWidth=6;
 
-    ctx.fillStyle="#d0aa67";
-    ctx.strokeStyle="#fff0bd";
-    ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(CENTER.x,CENTER.y,43,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
 
-    ctx.beginPath();
-    ctx.roundRect(0,-11,57,22,6);
-    ctx.fill();
-    ctx.stroke();
+  // Canon rotatif
+  ctx.save();
+  ctx.translate(CENTER.x,CENTER.y);
+  ctx.rotate(angle);
 
-    ctx.fillStyle="#382444";
-    ctx.beginPath();
-    ctx.arc(48,0,9,0,Math.PI*2);
-    ctx.fill();
+  ctx.fillStyle="#d0aa67";
+  ctx.strokeStyle="#fff0bd";
+  ctx.lineWidth=3;
 
-    ctx.restore();
+  ctx.beginPath();
+  ctx.roundRect(0,-13,62,26,7);
+  ctx.fill();
+  ctx.stroke();
 
-    ctx.fillStyle="#e7c77f";
-    ctx.beginPath();
-    ctx.arc(CENTER.x,CENTER.y,20,0,Math.PI*2);
-    ctx.fill();
+  ctx.fillStyle="#382444";
+  ctx.beginPath();
+  ctx.arc(53,0,11,0,Math.PI*2);
+  ctx.fill();
 
-    ctx.strokeStyle="#fff1c4";
-    ctx.lineWidth=2;
-    ctx.stroke();
+  ctx.restore();
 
-    drawOrb(CENTER.x,CENTER.y,ammo,12);
-  }
+  // Centre du lanceur
+  ctx.fillStyle="#e7c77f";
+  ctx.beginPath();
+  ctx.arc(CENTER.x,CENTER.y,23,0,Math.PI*2);
+  ctx.fill();
 
-  function draw() {
-    drawBackground();
-    drawPath();
+  ctx.strokeStyle="#fff1c4";
+  ctx.lineWidth=3;
+  ctx.stroke();
 
-    balls.forEach(b=>{
-  const visual=b.visualP ?? b.p;
-  if(visual<0||visual>path.total)return;
+  drawOrb(CENTER.x,CENTER.y,ammo,15);
+}
 
-  const p=pointAt(visual);
-  drawOrb(p.x,p.y,b.color);
-});
+function draw() {
+  drawBackground();
+  drawPath();
 
-    shots.forEach(s=>drawOrb(s.x,s.y,s.color,10));
+  // Orbes du parcours
+  balls.forEach(b=>{
+    const visual=b.visualP ?? b.p;
+    if(visual<0 || visual>path.total) return;
 
-   
-  // Effets visuels des impacts et combos
+    const p=pointAt(visual);
+    drawOrb(p.x,p.y,b.color);
+  });
+
+  // Projectiles
+  shots.forEach(s=>drawOrb(s.x,s.y,s.color,13));
+
+  // Effets visuels
   effects.forEach(e=>{
     const progress=1-e.life/e.max;
 
     ctx.save();
-    ctx.globalAlpha=e.life/e.max;
+    ctx.globalAlpha=Math.max(0,e.life/e.max);
+
+    if(e.type==="particle") {
+      ctx.fillStyle=e.color;
+      ctx.shadowColor=e.color;
+      ctx.shadowBlur=14;
+
+      ctx.beginPath();
+      ctx.arc(
+        e.x,e.y,
+        e.size*(1-progress*.6),
+        0,Math.PI*2
+      );
+      ctx.fill();
+    }
 
     if(e.type==="combo") {
       const radius=25+progress*85;
 
-      ctx.strokeStyle="#f3d28a";
+      ctx.strokeStyle="#f5d28a";
       ctx.lineWidth=4*(1-progress)+1;
-      ctx.shadowColor="#e9b65e";
+      ctx.shadowColor="#f5d28a";
       ctx.shadowBlur=22;
 
       ctx.beginPath();
       ctx.arc(e.x,e.y,radius,0,Math.PI*2);
       ctx.stroke();
 
-      ctx.fillStyle="#f5dc9c";
-      ctx.font="bold 24px Cinzel,serif";
       ctx.textAlign="center";
+      ctx.fillStyle="#ffe5a7";
+      ctx.font="bold 24px Cinzel,serif";
 
-      if(e.count>=4) {
-        ctx.fillText("COMBO ×"+e.count,e.x,e.y-35-progress*25);
-      }
+      ctx.fillText(
+        e.count>=4?"COMBO ×"+e.count:"+"+e.count*10,
+        e.x,
+        e.y-30-progress*35
+      );
     }
 
     if(e.type==="impact") {
       ctx.strokeStyle="#fff0b0";
-      ctx.lineWidth=3;
+      ctx.lineWidth=4;
       ctx.shadowColor="#fff0b0";
-      ctx.shadowBlur=15;
+      ctx.shadowBlur=18;
 
       ctx.beginPath();
       ctx.arc(e.x,e.y,12+progress*25,0,Math.PI*2);
@@ -5866,69 +5898,29 @@ function update(dt) {
     ctx.restore();
   });
 
+  drawLauncher();
 
-effects.forEach(e=>{
-  const progress=1-e.life/e.max;
-
-  ctx.save();
-  ctx.globalAlpha=Math.max(0,e.life/e.max);
-
-  if(e.type==="particle") {
-    ctx.fillStyle=e.color;
-    ctx.shadowColor=e.color;
-    ctx.shadowBlur=12;
-
-    ctx.beginPath();
-    ctx.arc(e.x,e.y,e.size*(1-progress*.6),0,Math.PI*2);
-    ctx.fill();
-  }
-
-  if(e.type==="combo") {
-    const radius=20+progress*65;
-
-    ctx.strokeStyle="#f5d28a";
-    ctx.lineWidth=4*(1-progress)+1;
-    ctx.shadowColor="#f5d28a";
-    ctx.shadowBlur=20;
-
-    ctx.beginPath();
-    ctx.arc(e.x,e.y,radius,0,Math.PI*2);
-    ctx.stroke();
+  // Fin de partie
+  if(!running && message) {
+    ctx.fillStyle="#090711bb";
+    ctx.fillRect(0,0,W,H);
 
     ctx.textAlign="center";
-    ctx.fillStyle="#ffe5a7";
-    ctx.font="bold 22px Cinzel,serif";
+    ctx.fillStyle="#f0d9a4";
+    ctx.font="bold 34px Cinzel,serif";
+    ctx.fillText(message,W/2,H/2-12);
 
+    ctx.fillStyle="#ffffffcc";
+    ctx.font="18px sans-serif";
     ctx.fillText(
-      e.count>=4?"COMBO ×"+e.count:"+"+e.count*10,
-      e.x,
-      e.y-30-progress*35
+      balls.length===0
+        ?"Le sanctuaire est protégé !"
+        :"La chaîne a atteint le sanctuaire.",
+      W/2,H/2+27
     );
   }
+}
 
-  ctx.restore();
-});
-
-   
-    drawLauncher();
-
-    if(!running&&message) {
-      ctx.fillStyle="#090711bb";
-      ctx.fillRect(0,0,W,H);
-
-      ctx.textAlign="center";
-      ctx.fillStyle="#f0d9a4";
-      ctx.font="bold 34px Cinzel,serif";
-      ctx.fillText(message,W/2,H/2-12);
-
-      ctx.fillStyle="#ffffffcc";
-      ctx.font="18px sans-serif";
-      ctx.fillText(
-        balls.length===0?"Le sanctuaire est protégé !":"La chaîne a atteint le sanctuaire.",
-        W/2,H/2+27
-      );
-    }
-  }
 
   function loop(timestamp) {
     if(!running)return;
