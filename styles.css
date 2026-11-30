@@ -3106,3 +3106,64 @@ body.portal-transition::after {
   display: block;
 }
 
+
+/* =========================================
+   ORBS V6 — MOBILE LANDSCAPE ARCADE
+========================================= */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #orbsView {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 4px 8px;
+    box-sizing: border-box;
+  }
+
+  #orbsView .page-intro {
+    display: none;
+  }
+
+  #orbsView .orbs-game-card {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+
+  #orbsView .orbs-game {
+    width: 100%;
+    max-width: none;
+    gap: 5px;
+  }
+
+  #orbsView .orbs-hud {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  #orbsView #orbsCanvas {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 115px);
+    aspect-ratio: 900 / 620;
+    margin: 0 auto;
+  }
+
+  #orbsView .orbs-controls {
+    gap: 6px;
+    padding: 4px;
+  }
+
+  #orbsView .orbs-help {
+    display: none;
+  }
+
+  #orbsView .orbs-message {
+    font-size: 12px;
+  }
+}
+
