@@ -3551,11 +3551,11 @@ body.portal-transition::after {
   #orbsView .orbs-game:fullscreen #orbsCanvas {
     position: absolute;
     top: 50%;
-    left: calc((100vw - 125px) / 2);
+    left: calc((100vw - 170px) / 2);
     transform: translate(-50%, -50%);
-    width: min(calc(100vw - 125px), 193.55dvh);
+    width: min(calc(100vw - 170px), 193.55dvh);
     height: auto;
-    max-width: calc(100vw - 125px);
+    max-width: calc(100vw - 170px);
     max-height: 100dvh;
     aspect-ratio: 1200 / 620;
     display: block;
@@ -3568,7 +3568,7 @@ body.portal-transition::after {
     top: 8px;
     right: 7px;
     left: auto;
-    width: 111px;
+    width: 145px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
