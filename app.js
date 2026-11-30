@@ -5463,73 +5463,63 @@ try {
   
 
 function resolveMatches(index) {
-  if(index<0||index>=balls.length)return;
+  if(index<0 || index>=balls.length) return;
 
-  let left=index;
-  let right=index;
   const color=balls[index].color;
+  let start=index;
+  let end=index;
 
-  while(left>0&&balls[left-1].color===color)left--;
-  while(right<balls.length-1&&balls[right+1].color===color)right++;
+  // Trouver toutes les orbes identiques autour de l'impact
+  while(start>0 && balls[start-1].color===color) start--;
+  while(end<balls.length-1 && balls[end+1].color===color) end++;
 
-  const count=right-left+1;
-  if(count<3)return;
+  const count=end-start+1;
 
-  const pos=pointAt(balls[index].p);
+  if(count<3) return;
+
+  const pos=balls[start].visualP;
+  const impact=pointAt(pos);
 
   // Effet de disparition
-  effects.push({
-    type:"combo",
-    x:pos.x,
-    y:pos.y,
-    life:.7,
-    max:.7,
-    count
-  });
+  for(let i=0;i<count;i++) {
+    for(let j=0;j<4;j++) {
+      const a=Math.random()*Math.PI*2;
+      const velocity=35+Math.random()*100;
 
-  // Particules de destruction
-  for(let i=0;i<count*5;i++) {
-    const a=Math.random()*Math.PI*2;
-    const velocity=50+Math.random()*170;
-
-    effects.push({
-      type:"particle",
-      x:pos.x,
-      y:pos.y,
-      vx:Math.cos(a)*velocity,
-      vy:Math.sin(a)*velocity,
-      life:.35+Math.random()*.45,
-      max:.8,
-      color:COLORS[color],
-      size:2+Math.random()*5
-    });
+      effects.push({
+        type:"particle",
+        x:impact.x,
+        y:impact.y,
+        vx:Math.cos(a)*velocity,
+        vy:Math.sin(a)*velocity,
+        life:.35+Math.random()*.3,
+        max:.65,
+        color:COLORS[color],
+        size:2+Math.random()*4
+      });
+    }
   }
 
-  balls.splice(left,count);
+  // Supprimer le groupe
+  balls.splice(start,count);
 
-  // Les billes suivantes avancent vers le vide
-  for(let i=left;i<balls.length;i++) {
-    balls[i].p-=count*SPACING;
+  // Faire avancer progressivement les orbes situées derrière
+  const gap=count*SPACING;
+
+  for(let i=0;i<start;i++) {
+    balls[i].p+=gap;
   }
 
+  score+=count*10;
   combo++;
-  score+=count*10*combo;
-
-  if(score>best) {
-    best=score;
-    try {
-      localStorage.setItem(BEST_KEY,String(best));
-    } catch(e) {}
-  }
 
   updateHud();
 
-  // Vérifier si deux groupes se rejoignent
-  if(left>0&&left<balls.length&&
-     balls[left-1].color===balls[left].color) {
-    resolveMatches(left);
-  } else {
-    combo=0;
+  // Vérifier une éventuelle réaction en chaîne
+  if(start>0 && start<balls.length) {
+    if(balls[start-1].color===balls[start].color) {
+      resolveMatches(start-1);
+    }
   }
 }
 
@@ -5538,23 +5528,24 @@ function resolveMatches(index) {
 
 
 function insertBall(shot,index) {
-  if(index<0||index>=balls.length)return;
+  if(index<0 || index>=balls.length) return;
 
-  const p=balls[index].p-SPACING;
+  const targetP = balls[index].p - SPACING;
+  const visualP = balls[index].visualP - SPACING;
 
-  // Décaler la chaîne progressivement
+  // Décaler les orbes suivantes
   for(let i=index;i<balls.length;i++) {
-    balls[i].p+=SPACING;
+    balls[i].p += SPACING;
   }
 
-  // Insérer la nouvelle bille au point de collision
+  // Insérer la nouvelle orbe
   balls.splice(index,0,{
-    p,
-    visualP:p,
+    p:targetP,
+    visualP:visualP,
     color:shot.color
   });
 
-  const impact=pointAt(p);
+  const impact=pointAt(visualP);
 
   for(let i=0;i<9;i++) {
     const a=Math.random()*Math.PI*2;
