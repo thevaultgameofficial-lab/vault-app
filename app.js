@@ -5465,6 +5465,7 @@ document.addEventListener("fullscreenchange", () => {
   }
 
   function startLevel(n) {
+   const keepFullscreen = !!document.fullscreenElement;
     level=n;
     speed=42+(level-1)*7;
     const count=15+(level-1)*3;
@@ -5489,8 +5490,15 @@ nextAmmo=randomPathColor();
     running=true;
     lastTime=0;
 
-    makeInterface();
-    updateHud();
+makeInterface();
+
+if (keepFullscreen) {
+  const newGame = document.querySelector(".orbs-game");
+
+  if (newGame && newGame.requestFullscreen) {
+    newGame.requestFullscreen().catch(() => {});
+  }
+}    updateHud();
 
     if(raf)cancelAnimationFrame(raf);
     raf=requestAnimationFrame(loop);
