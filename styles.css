@@ -2770,3 +2770,299 @@ body.portal-transition::after {
     font-size: 10px;
   }
 }
+
+
+/* =========================================
+   VAULT — TEMPLE DES ORBES
+   V4 · ANCIENT MYSTIC TEMPLE
+========================================= */
+
+#orbsView .orbs-game-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(220, 184, 112, .48);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(116, 72, 157, .25), transparent 55%),
+    linear-gradient(145deg, #21172d, #100d18 65%, #090910);
+  box-shadow:
+    0 25px 65px rgba(0,0,0,.55),
+    0 0 35px rgba(123,76,166,.12),
+    inset 0 1px 0 rgba(255,225,164,.13);
+}
+
+#orbsView .orbs-game-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(216,187,122,.13);
+  border-radius: 12px;
+}
+
+#orbsView .orbs-game {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(222,185,112,.55);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(105,65,147,.23), transparent 67%),
+    linear-gradient(160deg, #21172d, #0d0b14 75%);
+  box-shadow:
+    inset 0 0 35px rgba(0,0,0,.65),
+    0 0 22px rgba(169,115,205,.08);
+}
+
+/* HUD — panneaux de reliques */
+
+#orbsView .orbs-hud {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  padding: 17px;
+  border: 0;
+  border-bottom: 1px solid rgba(216,187,122,.35);
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, rgba(91,61,119,.18), transparent 25%, transparent 75%, rgba(91,61,119,.18)),
+    linear-gradient(180deg, #241a30, #17111f);
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,190,.08),
+    0 5px 18px rgba(0,0,0,.3);
+}
+
+#orbsView .orbs-hud-item {
+  position: relative;
+  padding: 10px 5px;
+  text-align: center;
+  border: 1px solid rgba(216,187,122,.18);
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(0,0,0,.18));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+#orbsView .orbs-hud-item::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d8bb7a99, transparent);
+}
+
+#orbsView .orbs-hud-item small {
+  color: #b7a4c5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+#orbsView .orbs-hud-item strong {
+  margin-top: 7px;
+  color: #f3dba7;
+  font: 700 21px Cinzel, serif;
+  text-shadow: 0 0 15px rgba(231,190,112,.25);
+}
+
+/* Plateau */
+
+#orbsView #orbsCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+  background: transparent;
+}
+
+/* Barre de commandes */
+
+#orbsView .orbs-controls {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 12px;
+  border-top: 1px solid rgba(216,187,122,.35);
+  background:
+    linear-gradient(90deg, transparent, rgba(107,73,137,.13), transparent),
+    linear-gradient(180deg, #1d1627, #120e19);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+#orbsView .orbs-controls button,
+#orbsView #orbsStart {
+  position: relative;
+  overflow: hidden;
+  min-height: 40px;
+  padding: 11px 19px;
+  border: 1px solid rgba(220,187,119,.58);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.09), transparent 45%),
+    linear-gradient(145deg, #493351, #211629 65%, #17101e);
+  color: #f3dba7;
+  font: 700 11px Cinzel, serif;
+  letter-spacing: .09em;
+  text-shadow: 0 1px 3px #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -2px 0 rgba(0,0,0,.35),
+    0 4px 12px rgba(0,0,0,.35);
+  cursor: pointer;
+  transition:
+    transform .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    filter .2s ease;
+}
+
+#orbsView .orbs-controls button::before,
+#orbsView #orbsStart::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  transform: skewX(-25deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent);
+  transition: left .5s ease;
+}
+
+#orbsView .orbs-controls button:hover,
+#orbsView #orbsStart:hover {
+  transform: translateY(-2px);
+  border-color: #f2d89d;
+  filter: brightness(1.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    0 0 18px rgba(216,187,122,.17),
+    0 7px 16px rgba(0,0,0,.4);
+}
+
+#orbsView .orbs-controls button:hover::before,
+#orbsView #orbsStart:hover::before {
+  left: 150%;
+}
+
+#orbsView .orbs-controls button:active,
+#orbsView #orbsStart:active {
+  transform: translateY(1px) scale(.97);
+  filter: brightness(.95);
+}
+
+/* Instructions */
+
+#orbsView .orbs-help {
+  padding: 14px 18px;
+  border-top: 1px solid rgba(216,187,122,.12);
+  background: linear-gradient(180deg, #130f1b, #0e0b14);
+  color: #b9a9c5;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+/* Messages et résultats */
+
+#orbsView .orbs-message {
+  padding: 17px 12px;
+  border-top: 1px solid rgba(216,187,122,.22);
+  background:
+    linear-gradient(90deg, transparent, rgba(137,91,173,.12), transparent),
+    #17111f;
+  color: #f2d9a2;
+  text-align: center;
+  font: 700 13px Cinzel, serif;
+  letter-spacing: .1em;
+  text-shadow: 0 0 16px rgba(216,187,122,.3);
+}
+
+/* Introduction */
+
+#orbsView .orbs-intro {
+  position: relative;
+  padding: 44px 20px;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(119,75,157,.19), transparent 65%);
+}
+
+#orbsView .orbs-emblem {
+  color: #f0d18a;
+  filter: drop-shadow(0 0 12px rgba(190,139,220,.45));
+}
+
+#orbsView .orbs-intro h2 {
+  color: #f0d9a4;
+  text-shadow: 0 2px 15px rgba(216,187,122,.18);
+}
+
+#orbsView .orbs-intro p {
+  color: #c0b1c9;
+}
+
+/* Focus clavier */
+
+#orbsView .orbs-controls button:focus-visible,
+#orbsView #orbsStart:focus-visible {
+  outline: 2px solid #f0dca9;
+  outline-offset: 4px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  #orbsView .orbs-game-card {
+    border-radius: 13px;
+  }
+
+  #orbsView .orbs-hud {
+    gap: 5px;
+    padding: 10px 7px;
+  }
+
+  #orbsView .orbs-hud-item {
+    padding: 8px 2px;
+  }
+
+  #orbsView .orbs-hud-item strong {
+    font-size: 16px;
+  }
+
+  #orbsView .orbs-hud-item small {
+    font-size: 8px;
+    letter-spacing: .08em;
+  }
+
+  #orbsView .orbs-controls {
+    gap: 7px;
+    padding: 12px 6px;
+  }
+
+  #orbsView .orbs-controls button {
+    min-width: 85px;
+    min-height: 36px;
+    padding: 9px 10px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #orbsView .orbs-controls button,
+  #orbsView #orbsStart {
+    transition: none;
+  }
+}
+
