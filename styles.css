@@ -2463,3 +2463,176 @@ body.portal-transition::after {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* =========================================
+   VAULT — VISUAL UPGRADE V2
+   Premium atmosphere & interactions
+========================================= */
+
+/* --- Cartes des jeux --- */
+
+.vault-game-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(216, 187, 122, .16);
+  background-color: #15131c;
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .035);
+  transition:
+    transform .35s ease,
+    border-color .35s ease,
+    box-shadow .35s ease,
+    filter .35s ease;
+}
+
+.vault-game-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(240, 220, 169, .10),
+    transparent 38%,
+    rgba(112, 76, 158, .08)
+  );
+  opacity: .7;
+  transition: opacity .35s ease;
+}
+
+.vault-game-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(240, 220, 169, .48);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, .35),
+    0 0 25px rgba(216, 187, 122, .08);
+}
+
+.vault-game-card:hover::before {
+  opacity: 1;
+}
+
+/* --- Boutons VAULT --- */
+
+.vault-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .25s ease,
+    filter .25s ease,
+    box-shadow .25s ease;
+}
+
+.vault-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 7px 22px rgba(216, 187, 122, .16);
+}
+
+.vault-btn:active {
+  transform: translateY(0) scale(.98);
+}
+
+/* --- Panneaux --- */
+
+.panel,
+.orbs-game-card {
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, .20),
+    inset 0 1px 0 rgba(255, 255, 255, .025);
+}
+
+/* --- Temple des Orbes --- */
+
+.orbs-game {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(216, 187, 122, .18);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(100, 58, 145, .16),
+      transparent 65%
+    ),
+    linear-gradient(145deg, #17121f, #0d0e14);
+}
+
+.orbs-hud {
+  border: 1px solid rgba(216, 187, 122, .16);
+  border-radius: 12px;
+  background: rgba(12, 11, 18, .78);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+.orbs-help {
+  color: rgba(242, 240, 234, .62);
+  line-height: 1.65;
+}
+
+.orbs-message {
+  color: var(--gold2);
+  text-shadow: 0 0 18px rgba(216, 187, 122, .25);
+}
+
+/* --- Introduction du Temple --- */
+
+.orbs-emblem {
+  filter: drop-shadow(0 0 18px rgba(216, 187, 122, .28));
+  animation: orbsEmblemFloat 4s ease-in-out infinite;
+}
+
+@keyframes orbsEmblemFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+/* --- Transitions des vues --- */
+
+.view.active .page-intro {
+  animation: vaultIntroReveal .55s ease both;
+}
+
+@keyframes vaultIntroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Mobile --- */
+
+@media (max-width: 600px) {
+  .vault-game-card:hover {
+    transform: none;
+  }
+
+  .vault-game-card:active {
+    transform: scale(.985);
+  }
+
+  .orbs-game {
+    border-radius: 12px;
+  }
+}
+
+/* --- Accessibilité --- */
+
+@media (prefers-reduced-motion: reduce) {
+  .orbs-emblem {
+    animation: none;
+  }
+}
