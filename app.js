@@ -5173,8 +5173,8 @@ async function publish() {
 
   const W = 900, H = 620;
   const CENTER = { x: 450, y: 330 };
-  const SPACING = 23;
-  const RADIUS = 12;
+  const SPACING = 29;
+  const RADIUS = 15;
 
   const COLORS = [
     "#e85c76",
