@@ -632,7 +632,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 // VAULT — DEVELOPER ACCESS
 // =========================================
 
-const VAULT_DEV_ACCESS = false;
+// =========================================
+// VAULT — CREATOR DEVICE ACCESS
+// =========================================
+
+const VAULT_DEV_ACCESS =
+  localStorage.getItem("vault_creator_device") === "FLEM_CREATOR";
  
  function createConsole(){
   if(document.getElementById("vaultDevOverlay"))return;
@@ -885,12 +890,12 @@ const VAULT_DEV_ACCESS = false;
 });
 
  function init(){
-  if(!VAULT_DEV_ACCESS)return;
-  addStyles();
-  createConsole();
+  if(VAULT_DEV_ACCESS){
+    addStyles();
+    createConsole();
+  }
 }
 init();
- init();
 
  const originalRender=render;
  render=function(){
