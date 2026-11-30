@@ -5417,11 +5417,14 @@ try {
     combo=0;
 
     for(let i=0;i<count;i++) {
-      balls.push({
-        p:-(count-i)*SPACING,
-        color:randomColor()
-      });
-    }
+  const p=-(count-i)*SPACING;
+
+  balls.push({
+    p,
+    visualP:p,
+    color:randomColor()
+  });
+}
 
     ammo=randomColor();
     nextAmmo=randomColor();
@@ -5458,50 +5461,70 @@ try {
   }
 
   
+
 function resolveMatches(index) {
   if(index<0||index>=balls.length)return;
 
-  let left=index,right=index;
+  let left=index;
+  let right=index;
   const color=balls[index].color;
 
   while(left>0&&balls[left-1].color===color)left--;
   while(right<balls.length-1&&balls[right+1].color===color)right++;
 
   const count=right-left+1;
-
   if(count<3)return;
 
-  // Position de l'effet
   const pos=pointAt(balls[index].p);
 
+  // Effet de disparition
   effects.push({
+    type:"combo",
     x:pos.x,
     y:pos.y,
-    life:0.65,
-    max:0.65,
-    type:"combo",
+    life:.7,
+    max:.7,
     count
   });
 
+  // Particules de destruction
+  for(let i=0;i<count*5;i++) {
+    const a=Math.random()*Math.PI*2;
+    const velocity=50+Math.random()*170;
+
+    effects.push({
+      type:"particle",
+      x:pos.x,
+      y:pos.y,
+      vx:Math.cos(a)*velocity,
+      vy:Math.sin(a)*velocity,
+      life:.35+Math.random()*.45,
+      max:.8,
+      color:COLORS[color],
+      size:2+Math.random()*5
+    });
+  }
+
   balls.splice(left,count);
 
-  // Décalage logique, rendu progressif
+  // Les billes suivantes avancent vers le vide
   for(let i=left;i<balls.length;i++) {
     balls[i].p-=count*SPACING;
   }
 
   combo++;
-  score+=count*10*(combo>1?combo:1);
+  score+=count*10*combo;
 
   if(score>best) {
     best=score;
-    try{
+    try {
       localStorage.setItem(BEST_KEY,String(best));
-    }catch(e){}
+    } catch(e) {}
   }
 
   updateHud();
 
+  // Vérifier si deux groupes se rejoignent
   if(left>0&&left<balls.length&&
      balls[left-1].color===balls[left].color) {
     resolveMatches(left);
@@ -5510,47 +5533,62 @@ function resolveMatches(index) {
   }
 }
 
+
  
+
 
 function insertBall(shot,index) {
   if(index<0||index>=balls.length)return;
 
-  const insertionP = balls[index].p;
-  const insertionVisualP = balls[index].visualP ?? insertionP;
+  const p=balls[index].p-SPACING;
 
-  // Décalage de la chaîne
+  // Décaler la chaîne progressivement
   for(let i=index;i<balls.length;i++) {
     balls[i].p+=SPACING;
   }
 
+  // Insérer la nouvelle bille au point de collision
   balls.splice(index,0,{
-    p:insertionP,
-    visualP:insertionVisualP,
+    p,
+    visualP:p,
     color:shot.color
   });
 
-  const impact=pointAt(insertionP);
+  const impact=pointAt(p);
 
-  effects.push({
-    x:impact.x,
-    y:impact.y,
-    life:0.35,
-    max:0.35,
-    type:"impact"
-  });
+  for(let i=0;i<9;i++) {
+    const a=Math.random()*Math.PI*2;
+    const velocity=40+Math.random()*110;
+
+    effects.push({
+      type:"particle",
+      x:impact.x,
+      y:impact.y,
+      vx:Math.cos(a)*velocity,
+      vy:Math.sin(a)*velocity,
+      life:.4+Math.random()*.3,
+      max:.7,
+      color:COLORS[shot.color],
+      size:2+Math.random()*4
+    });
+  }
 
   resolveMatches(index);
 }
 
+
  
+
 function update(dt) {
+
+  // Mouvement naturel de la chaîne
   balls.forEach(b=>{
     b.p+=speed*dt;
+    b.visualP+=speed*dt;
 
-    if(b.visualP===undefined)b.visualP=b.p;
-
-    // Lissage du déplacement
-    b.visualP+=(b.p-b.visualP)*Math.min(1,dt*12);
+    // Rattrapage progressif après une insertion ou destruction
+    const difference=b.p-b.visualP;
+    b.visualP+=difference*Math.min(1,dt*9);
   });
 
   if(balls.length&&balls[balls.length-1].p>=path.total) {
@@ -5558,15 +5596,17 @@ function update(dt) {
     return;
   }
 
+  // Déplacement des tirs
   for(let i=shots.length-1;i>=0;i--) {
     const s=shots[i];
+
     s.x+=s.vx*dt;
     s.y+=s.vy*dt;
 
     let hit=-1;
 
     for(let j=0;j<balls.length;j++) {
-      const pos=pointAt(balls[j].visualP ?? balls[j].p);
+      const pos=pointAt(balls[j].visualP);
 
       if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
         hit=j;
@@ -5585,14 +5625,26 @@ function update(dt) {
     }
   }
 
-  // Gestion des effets
-  effects.forEach(e=>e.life-=dt);
+  // Animation des particules
+  effects.forEach(e=>{
+    e.life-=dt;
+
+    if(e.type==="particle") {
+      e.x+=e.vx*dt;
+      e.y+=e.vy*dt;
+
+      e.vx*=Math.pow(.08,dt);
+      e.vy*=Math.pow(.08,dt);
+    }
+  });
+
   effects=effects.filter(e=>e.life>0);
 
   if(balls.length===0&&shots.length===0) {
     endGame(true);
   }
 }
+
 
 
   function drawBackground() {
@@ -5812,6 +5864,49 @@ function update(dt) {
 
     ctx.restore();
   });
+
+
+effects.forEach(e=>{
+  const progress=1-e.life/e.max;
+
+  ctx.save();
+  ctx.globalAlpha=Math.max(0,e.life/e.max);
+
+  if(e.type==="particle") {
+    ctx.fillStyle=e.color;
+    ctx.shadowColor=e.color;
+    ctx.shadowBlur=12;
+
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,e.size*(1-progress*.6),0,Math.PI*2);
+    ctx.fill();
+  }
+
+  if(e.type==="combo") {
+    const radius=20+progress*65;
+
+    ctx.strokeStyle="#f5d28a";
+    ctx.lineWidth=4*(1-progress)+1;
+    ctx.shadowColor="#f5d28a";
+    ctx.shadowBlur=20;
+
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,radius,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.textAlign="center";
+    ctx.fillStyle="#ffe5a7";
+    ctx.font="bold 22px Cinzel,serif";
+
+    ctx.fillText(
+      e.count>=4?"COMBO ×"+e.count:"+"+e.count*10,
+      e.x,
+      e.y-30-progress*35
+    );
+  }
+
+  ctx.restore();
+});
 
    
     drawLauncher();
