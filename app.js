@@ -5472,7 +5472,8 @@ document.addEventListener("fullscreenchange", () => {
 }
 
   function startLevel(n) {
-   const keepFullscreen = !!document.fullscreenElement;
+   const oldNextButton = document.getElementById("orbsNextLevel");
+if (oldNextButton) oldNextButton.remove();
     level=n;
     speed=42+(level-1)*7;
     const count=15+(level-1)*3;
@@ -5497,15 +5498,12 @@ nextAmmo=randomPathColor();
     running=true;
     lastTime=0;
 
-makeInterface();
+// Ne reconstruire l'interface que si elle n'existe pas
+if (!canvas || !canvas.isConnected) {
+  makeInterface();
+}
 
-if (keepFullscreen) {
-  const newGame = document.querySelector(".orbs-game");
-
-  if (newGame && newGame.requestFullscreen) {
-    newGame.requestFullscreen().catch(() => {});
-  }
-}    updateHud();
+updateHud();
 
     if(raf)cancelAnimationFrame(raf);
     raf=requestAnimationFrame(loop);
@@ -6275,7 +6273,8 @@ function draw() {
 
     if(controls) {
       const button=document.createElement("button");
-      button.textContent=won?"NIVEAU SUIVANT →":"RÉESSAYER";
+button.id="orbsNextLevel";
+button.textContent=won?"NIVEAU SUIVANT →":"RÉESSAYER";
       button.onclick=()=>{
         startLevel(won?level+1:level);
       };
