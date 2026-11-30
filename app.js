@@ -5169,10 +5169,10 @@ async function publish() {
   const host = document.getElementById("orbsContent");
   if (!host) return;
 
-  const W = 900, H = 620;
-  const CENTER = { x: 450, y: 330 };
-  const SPACING = 29;
-  const RADIUS = 15;
+  const W = 1200, H = 620;
+const CENTER = { x: 600, y: 330 };
+const SPACING = 29;
+const RADIUS = 15;
 
   const COLORS = [
     "#e85c76",
@@ -5206,29 +5206,30 @@ try {
 } catch(e) {}
 
   const waypoints = [
-    [-30,310],
-    [40,110],
-    [220,55],
-    [430,65],
-    [690,85],
-    [850,220],
-    [825,430],
-    [690,555],
-    [470,580],
-    [250,535],
-    [105,410],
-    [125,245],
-    [260,145],
-    [450,135],
-    [625,195],
-    [735,320],
-    [680,455],
-    [520,500],
-    [365,445],
-    [285,345],
-    [350,260],
-    [450,245]
-  ];
+    const waypoints = [
+  [-40,310],
+  [53,110],
+  [293,55],
+  [573,65],
+  [920,85],
+  [1133,220],
+  [1100,430],
+  [920,555],
+  [627,580],
+  [333,535],
+  [140,410],
+  [167,245],
+  [347,145],
+  [600,135],
+  [833,195],
+  [980,320],
+  [907,455],
+  [693,500],
+  [487,445],
+  [380,345],
+  [467,260],
+  [600,245]
+];
 
   // Création d'un parcours fluide
   function buildPath() {
@@ -5345,8 +5346,7 @@ try {
           </div>
         </div>
 
-        <canvas id="orbsCanvas" width="900" height="620"></canvas>
-
+<canvas id="orbsCanvas" width="1200" height="620"></canvas>
         <div class="orbs-controls">
   <button id="orbsSwap">⇄ ÉCHANGER</button>
   <button id="orbsPause">Ⅱ PAUSE</button>
@@ -5765,10 +5765,10 @@ function drawBackground() {
   ctx.fillRect(0, 0, W, H);
 
   // Lumière mystique centrale
-  const glow = ctx.createRadialGradient(450, 300, 30, 450, 300, 510);
-  glow.addColorStop(0, "rgba(120,75,160,.25)");
-  glow.addColorStop(.55, "rgba(75,45,110,.10)");
-  glow.addColorStop(1, "rgba(0,0,0,0)");
+  const glow = ctx.createRadialGradient(600, 310, 30, 600, 310, 650);
+glow.addColorStop(0, "rgba(120,75,160,.25)");
+glow.addColorStop(.55, "rgba(75,45,110,.10)");
+glow.addColorStop(1, "rgba(0,0,0,0)");
 
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -5850,9 +5850,9 @@ function drawBackground() {
   }
 
   [55, 245, 435].forEach(y => {
-    pillar(24, y);
-    pillar(842, y);
-  });
+  pillar(24, y);
+  pillar(1142, y);
+});
 
   // Bordure extérieure
   ctx.strokeStyle = "rgba(190,145,85,.65)";
