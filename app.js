@@ -5573,17 +5573,27 @@ function insertBall(shot,index) {
 
 function update(dt) {
 
-  // Mouvement naturel de la chaîne
-  balls.forEach(b=>{
+  // Mouvement de la chaîne
+  for(let i=0;i<balls.length;i++) {
+    const b=balls[i];
+
     b.p+=speed*dt;
-    b.visualP+=speed*dt;
 
-    // Rattrapage progressif après une insertion ou destruction
-    const difference=b.p-b.visualP;
-    b.visualP+=difference*Math.min(1,dt*9);
-  });
+    // Chaque bille reste espacée de SPACING
+    // par rapport à la bille qui la précède
+    if(i>0) {
+      const previous=balls[i-1];
+      const target=previous.p-SPACING;
 
-  if(balls.length&&balls[balls.length-1].p>=path.total) {
+      b.p=target;
+    }
+
+    // Animation fluide vers la position logique
+    const visual=b.visualP ?? b.p;
+    b.visualP=visual+(b.p-visual)*Math.min(1,dt*12);
+  }
+
+  if(balls.length && balls[0].p>=path.total) {
     endGame(false);
     return;
   }
@@ -5617,14 +5627,13 @@ function update(dt) {
     }
   }
 
-  // Animation des particules
+  // Particules
   effects.forEach(e=>{
     e.life-=dt;
 
     if(e.type==="particle") {
       e.x+=e.vx*dt;
       e.y+=e.vy*dt;
-
       e.vx*=Math.pow(.08,dt);
       e.vy*=Math.pow(.08,dt);
     }
@@ -5632,7 +5641,7 @@ function update(dt) {
 
   effects=effects.filter(e=>e.life>0);
 
-  if(balls.length===0&&shots.length===0) {
+  if(balls.length===0 && shots.length===0) {
     endGame(true);
   }
 }
