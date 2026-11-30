@@ -5200,6 +5200,7 @@ let combo = 0;
 let recoilDistance = 0;
 
 const BEST_KEY = "vault_orbs_best_v1";
+ const MAX_LEVEL_KEY = "vault_orbs_max_level_v1";
 
 try {
   best = Number(localStorage.getItem(BEST_KEY)) || 0;
@@ -5475,6 +5476,14 @@ document.addEventListener("fullscreenchange", () => {
    const oldNextButton = document.getElementById("orbsNextLevel");
 if (oldNextButton) oldNextButton.remove();
     level=n;
+   // Enregistrer le niveau maximum atteint
+try {
+  const maxReached = Number(localStorage.getItem(MAX_LEVEL_KEY)) || 0;
+
+  if (level > maxReached) {
+    localStorage.setItem(MAX_LEVEL_KEY, String(level));
+  }
+} catch(e) {}
     speed=42+(level-1)*7;
     const count=15+(level-1)*3;
 
