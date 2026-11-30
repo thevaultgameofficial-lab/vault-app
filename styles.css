@@ -3356,3 +3356,98 @@ body.portal-transition::after {
   }
 }
 
+
+/* =========================================
+   ORBS V10 — NATIVE LANDSCAPE ARCADE
+========================================= */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #orbsView .orbs-game:fullscreen {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    display: block;
+    background: #080910;
+  }
+
+  /* Terrain panoramique plein écran */
+  #orbsView .orbs-game:fullscreen #orbsCanvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100vw, 193.55dvh);
+    height: auto;
+    max-width: 100vw;
+    max-height: 100dvh;
+    aspect-ratio: 1200 / 620;
+    display: block;
+  }
+
+  /* HUD en haut à gauche */
+  #orbsView .orbs-game:fullscreen .orbs-hud {
+    position: absolute;
+    z-index: 5;
+    top: 5px;
+    left: 8px;
+    width: auto;
+    padding: 3px 7px;
+    gap: 8px;
+    background: rgba(10,8,17,.65);
+    border: 1px solid rgba(216,187,122,.25);
+    border-radius: 10px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item small {
+    font-size: 8px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item strong {
+    font-size: 13px;
+  }
+
+  /* Commandes en bas */
+  #orbsView .orbs-game:fullscreen > .orbs-controls:nth-of-type(2) {
+    position: absolute;
+    z-index: 5;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    padding: 3px;
+    gap: 5px;
+    background: rgba(10,8,17,.65);
+    border: 1px solid rgba(216,187,122,.25);
+    border-radius: 10px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-controls button {
+    min-height: 25px;
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+
+  /* Orbe suivante en haut à droite */
+  #orbsView .orbs-game:fullscreen > .orbs-controls:nth-of-type(4) {
+    position: absolute;
+    z-index: 5;
+    top: 8px;
+    right: 8px;
+    width: auto;
+    padding: 4px 8px;
+    background: rgba(10,8,17,.65);
+    border-radius: 10px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-help,
+  #orbsView .orbs-game:fullscreen .orbs-message {
+    display: none;
+  }
+}
+
