@@ -208,122 +208,121 @@
 
 
 
-      <!-- =========================================
-           ÉCRAN DES ACTIVITÉS / DÉFIS
-      ========================================== -->
+      
+<!-- =========================================
+     ÉCRAN DES ACTIVITÉS / DÉFIS
+========================================== -->
 
-      <section class="view" id="challengeView">
+<section class="view" id="challengeView">
 
-        <div class="page-intro">
+  <div class="page-intro">
+    <p class="eyebrow">VAULT ACTIVITIES</p>
+    <h1>Les épreuves</h1>
+    <p class="muted">
+      Choisissez votre prochaine expérience.
+    </p>
+  </div>
 
-          <p class="eyebrow">VAULT ACTIVITIES</p>
+  <!-- SÉLECTION DES ACTIVITÉS -->
 
-          <h1>Les épreuves</h1>
+  <div class="vault-game-selection">
 
-          <p class="muted">
-            Choisissez votre prochaine expérience.
-          </p>
+    <!-- CARTE 01 : ÉNIGME -->
 
+    <button
+      class="vault-game-card vault-riddle-card"
+      data-go="dailyChallenge"
+    >
+      <div class="vault-game-image riddle-image">
+        <span class="vault-game-tag">
+          ÉPREUVE QUOTIDIENNE
+        </span>
+        <span class="vault-game-symbol">✧</span>
+      </div>
+
+      <div class="vault-game-info">
+        <span class="vault-game-number">
+          01 · L'ÉNIGME
+        </span>
+        <h3>L'énigme du jour</h3>
+        <p>
+          Une énigme unique. Trois difficultés.
+          Faites appel à votre logique et votre savoir.
+        </p>
+        <div class="vault-game-reward">
+          25 · 50 · 100 XP
         </div>
+        <span class="vault-game-action">
+          ACCÉDER À L'ÉPREUVE →
+        </span>
+      </div>
+    </button>
 
+    <!-- CARTE 02 : SUDOKU -->
 
-        <!-- SÉLECTION DES ACTIVITÉS -->
+    <button
+      class="vault-game-card vault-sudoku-card"
+      data-go="sudoku"
+    >
+      <div class="vault-game-image sudoku-image">
+        <span class="vault-game-tag">
+          LOGIQUE & RÉFLEXION
+        </span>
+        <span class="vault-game-symbol">⌘</span>
+      </div>
 
-        <div class="vault-game-selection">
-
-
-          <!-- CARTE 01 : ÉNIGME -->
-
-          <button
-            class="vault-game-card vault-riddle-card"
-            data-go="dailyChallenge"
-          >
-
-            <div class="vault-game-image riddle-image">
-
-              <span class="vault-game-tag">
-                ÉPREUVE QUOTIDIENNE
-              </span>
-
-              <span class="vault-game-symbol">✧</span>
-
-            </div>
-
-
-            <div class="vault-game-info">
-
-              <span class="vault-game-number">
-                01 · L'ÉNIGME
-              </span>
-
-              <h3>L'énigme du jour</h3>
-
-              <p>
-                Une énigme unique. Trois difficultés.
-                Faites appel à votre logique et votre savoir.
-              </p>
-
-              <div class="vault-game-reward">
-                25 · 50 · 100 XP
-              </div>
-
-              <span class="vault-game-action">
-                ACCÉDER À L'ÉPREUVE →
-              </span>
-
-            </div>
-
-          </button>
-
-
-
-          <!-- CARTE 02 : SUDOKU -->
-
-          <button
-            class="vault-game-card vault-sudoku-card"
-            data-go="sudoku"
-          >
-
-            <div class="vault-game-image sudoku-image">
-
-              <span class="vault-game-tag">
-                LOGIQUE & RÉFLEXION
-              </span>
-
-              <span class="vault-game-symbol">⌘</span>
-
-            </div>
-
-
-            <div class="vault-game-info">
-
-              <span class="vault-game-number">
-                02 · LE DÉFI
-              </span>
-
-              <h3>Sudoku VAULT</h3>
-
-              <p>
-                Résolvez des grilles, améliorez vos performances
-                et grimpez dans le classement Sudoku.
-              </p>
-
-              <div class="vault-game-reward">
-                PARTIES ILLIMITÉES
-              </div>
-
-              <span class="vault-game-action">
-                JOUER AU SUDOKU →
-              </span>
-
-            </div>
-
-          </button>
-
-
+      <div class="vault-game-info">
+        <span class="vault-game-number">
+          02 · LE DÉFI
+        </span>
+        <h3>Sudoku VAULT</h3>
+        <p>
+          Résolvez des grilles, améliorez vos performances
+          et grimpez dans le classement Sudoku.
+        </p>
+        <div class="vault-game-reward">
+          PARTIES ILLIMITÉES
         </div>
+        <span class="vault-game-action">
+          JOUER AU SUDOKU →
+        </span>
+      </div>
+    </button>
 
-      </section>
+    <!-- CARTE 03 : TEMPLE DES ORBES -->
+
+    <button
+      class="vault-game-card vault-orbs-card"
+      data-go="orbs"
+    >
+      <div class="vault-game-image orbs-image">
+        <span class="vault-game-tag">
+          ADRESSE & PRÉCISION
+        </span>
+        <span class="vault-game-symbol">✺</span>
+      </div>
+
+      <div class="vault-game-info">
+        <span class="vault-game-number">
+          03 · LE TEMPLE
+        </span>
+        <h3>Le Temple des Orbes</h3>
+        <p>
+          Maîtrisez les orbes mystiques, créez des combos
+          et empêchez la chaîne d'atteindre le sanctuaire.
+        </p>
+        <div class="vault-game-reward">
+          NIVEAUX & COMBOS
+        </div>
+        <span class="vault-game-action">
+          EXPLORER LE TEMPLE →
+        </span>
+      </div>
+    </button>
+
+  </div>
+
+</section>
 
 
 
