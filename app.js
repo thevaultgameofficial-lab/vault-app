@@ -5301,8 +5301,14 @@ try {
   }
 
   function randomColor() {
-    return Math.floor(Math.random()*Math.min(4+Math.floor(level/3),COLORS.length));
+  const available=[...new Set(balls.map(b=>b.color))];
+
+  if(available.length===0) {
+    return Math.floor(Math.random()*Math.min(4,COLORS.length));
   }
+
+  return available[Math.floor(Math.random()*available.length)];
+}
 
   function updateHud() {
     const el=id=>document.getElementById(id);
@@ -5408,54 +5414,57 @@ try {
   }
 
   function startLevel(n) {
-    level=n;
-    speed=42+(level-1)*7;
-    const count=15+(level-1)*3;
+  level=n;
+  speed=42+(level-1)*7;
+  const count=15+(level-1)*3;
 
-    balls=[];
-    shots=[];
-    combo=0;
+  balls=[];
+  shots=[];
+  combo=0;
 
-    for(let i=0;i<count;i++) {
-  const p=-(count-i)*SPACING;
+  // Créer la chaîne : première bille en tête
+  for(let i=0;i<count;i++) {
+    const p=-i*SPACING;
 
-  balls.push({
-    p,
-    visualP:p,
-    color:randomColor()
-  });
-}
-
-    ammo=randomColor();
-    nextAmmo=randomColor();
-    message="";
-    running=true;
-    lastTime=0;
-
-    makeInterface();
-    updateHud();
-
-    if(raf)cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(loop);
+    balls.push({
+      p,
+      visualP:p,
+      color:Math.floor(
+        Math.random()*Math.min(4+Math.floor(level/3),COLORS.length)
+      )
+    });
   }
 
+  ammo=randomColor();
+  nextAmmo=randomColor();
+
+  message="";
+  running=true;
+  lastTime=0;
+
+  makeInterface();
+  updateHud();
+
+  if(raf) cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(loop);
+}
+
   function fire() {
-  const shotColor = ammo;
+  const shotColor=ammo;
 
   shots.push({
-    x: CENTER.x + Math.cos(angle) * 44,
-    y: CENTER.y + Math.sin(angle) * 44,
-    vx: Math.cos(angle) * 570,
-    vy: Math.sin(angle) * 570,
-    color: shotColor
+    x:CENTER.x+Math.cos(angle)*44,
+    y:CENTER.y+Math.sin(angle)*44,
+    vx:Math.cos(angle)*570,
+    vy:Math.sin(angle)*570,
+    color:shotColor
   });
 
-  ammo = nextAmmo;
-  nextAmmo = randomColor();
+  ammo=nextAmmo;
+  nextAmmo=randomColor();
 
   updateHud();
 }
-
   function swapAmmo() {
     const temp=ammo;
     ammo=nextAmmo;
@@ -5470,7 +5479,9 @@ function resolveMatches(index) {
 
   let start=index;
   let end=index;
+
   const color=balls[index].color;
+  const oldFront=balls[0].p;
 
   while(start>0 && balls[start-1].color===color) start--;
   while(end<balls.length-1 && balls[end+1].color===color) end++;
@@ -5482,10 +5493,10 @@ function resolveMatches(index) {
   const pos=balls[start].visualP;
   const impact=pointAt(pos);
 
-  // Particules de disparition
-  for(let i=0;i<count*4;i++) {
+  // Particules
+  for(let i=0;i<count*5;i++) {
     const a=Math.random()*Math.PI*2;
-    const velocity=35+Math.random()*100;
+    const velocity=35+Math.random()*110;
 
     effects.push({
       type:"particle",
@@ -5503,15 +5514,24 @@ function resolveMatches(index) {
   // Supprimer les billes
   balls.splice(start,count);
 
-  // Rapprocher progressivement celles situées derrière
+  // Reculer la chaîne et conserver un espacement régulier
   const gap=count*SPACING;
+  const newFront=oldFront-gap;
 
-  for(let i=0;i<start;i++) {
-    balls[i].p+=gap;
-  }
+  balls.forEach((b,i)=>{
+    b.p=newFront-i*SPACING;
+  });
 
   score+=count*10;
   combo++;
+
+  // Actualiser les couleurs disponibles
+  const available=[...new Set(balls.map(b=>b.color))];
+
+  if(available.length) {
+    if(!available.includes(ammo)) ammo=randomColor();
+    if(!available.includes(nextAmmo)) nextAmmo=randomColor();
+  }
 
   updateHud();
 
@@ -5573,32 +5593,28 @@ function insertBall(shot,index) {
 
 function update(dt) {
 
-  // Mouvement de la chaîne
-  for(let i=0;i<balls.length;i++) {
-    const b=balls[i];
+  // La première bille entraîne toute la chaîne
+  if(balls.length) {
+    balls[0].p+=speed*dt;
 
-    b.p+=speed*dt;
-
-    // Chaque bille reste espacée de SPACING
-    // par rapport à la bille qui la précède
-    if(i>0) {
-      const previous=balls[i-1];
-      const target=previous.p-SPACING;
-
-      b.p=target;
+    for(let i=1;i<balls.length;i++) {
+      balls[i].p=balls[i-1].p-SPACING;
     }
 
-    // Animation fluide vers la position logique
-    const visual=b.visualP ?? b.p;
-    b.visualP=visual+(b.p-visual)*Math.min(1,dt*12);
+    // Animation fluide des positions
+    balls.forEach(b=>{
+      const visual=b.visualP ?? b.p;
+      b.visualP=visual+(b.p-visual)*Math.min(1,dt*12);
+    });
+
+    // Défaite si la tête atteint le sanctuaire
+    if(balls[0].p>=path.total) {
+      endGame(false);
+      return;
+    }
   }
 
-  if(balls.length && balls[0].p>=path.total) {
-    endGame(false);
-    return;
-  }
-
-  // Déplacement des tirs
+  // Déplacement des projectiles
   for(let i=shots.length-1;i>=0;i--) {
     const s=shots[i];
 
@@ -5608,7 +5624,10 @@ function update(dt) {
     let hit=-1;
 
     for(let j=0;j<balls.length;j++) {
-      const pos=pointAt(balls[j].visualP);
+      const visual=balls[j].visualP ?? balls[j].p;
+      if(visual<0) continue;
+
+      const pos=pointAt(visual);
 
       if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
         hit=j;
@@ -5622,7 +5641,7 @@ function update(dt) {
       continue;
     }
 
-    if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30) {
+    if(s.x<-30 || s.x>W+30 || s.y<-30 || s.y>H+30) {
       shots.splice(i,1);
     }
   }
@@ -5634,6 +5653,7 @@ function update(dt) {
     if(e.type==="particle") {
       e.x+=e.vx*dt;
       e.y+=e.vy*dt;
+
       e.vx*=Math.pow(.08,dt);
       e.vy*=Math.pow(.08,dt);
     }
@@ -5645,7 +5665,6 @@ function update(dt) {
     endGame(true);
   }
 }
-
 
 
   function drawBackground() {
