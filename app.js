@@ -5186,9 +5186,7 @@ async function publish() {
   ];
 
   let canvas, ctx, raf = null;
-  let balls = [], shots = [];
-  let level = 1, score = 0, best = 0;
-  let angle = -Math.PI / 2;
+  let balls = [], shots = [], effects = [];  let angle = -Math.PI / 2;
   let ammo = 0, nextAmmo = 1;
   let speed = 42;
   let running = false;
@@ -5453,96 +5451,139 @@ async function publish() {
     updateHud();
   }
 
-  function resolveMatches(index) {
-    if(index<0||index>=balls.length)return;
+  
+function resolveMatches(index) {
+  if(index<0||index>=balls.length)return;
 
-    let left=index,right=index;
-    const color=balls[index].color;
+  let left=index,right=index;
+  const color=balls[index].color;
 
-    while(left>0&&balls[left-1].color===color)left--;
-    while(right<balls.length-1&&balls[right+1].color===color)right++;
+  while(left>0&&balls[left-1].color===color)left--;
+  while(right<balls.length-1&&balls[right+1].color===color)right++;
 
-    const count=right-left+1;
+  const count=right-left+1;
 
-    if(count<3)return;
+  if(count<3)return;
 
-    balls.splice(left,count);
+  // Position de l'effet
+  const pos=pointAt(balls[index].p);
 
-    for(let i=left;i<balls.length;i++) {
-      balls[i].p-=count*SPACING;
+  effects.push({
+    x:pos.x,
+    y:pos.y,
+    life:0.65,
+    max:0.65,
+    type:"combo",
+    count
+  });
+
+  balls.splice(left,count);
+
+  // Décalage logique, rendu progressif
+  for(let i=left;i<balls.length;i++) {
+    balls[i].p-=count*SPACING;
+  }
+
+  combo++;
+  score+=count*10*(combo>1?combo:1);
+
+  if(score>best) {
+    best=score;
+    try{
+      localStorage.setItem(BEST_KEY,String(best));
+    }catch(e){}
+  }
+
+  updateHud();
+
+  if(left>0&&left<balls.length&&
+     balls[left-1].color===balls[left].color) {
+    resolveMatches(left);
+  } else {
+    combo=0;
+  }
+}
+
+ 
+function insertBall(shot,index) {
+  if(index<0||index>=balls.length)return;
+
+  // Décalage logique : le rendu suivra progressivement
+  for(let i=index;i<balls.length;i++) {
+    balls[i].p+=SPACING;
+  }
+
+  balls.splice(index,0,{
+    p:balls[index]?.p-SPACING || 0,
+    color:shot.color,
+    visualP:balls[index]?.visualP-SPACING || 0
+  });
+
+  // Effet d'impact
+  const impact=pointAt(balls[index].p);
+  effects.push({
+    x:impact.x,
+    y:impact.y,
+    life:0.35,
+    max:0.35,
+    type:"impact"
+  });
+
+  resolveMatches(index);
+}
+
+ 
+function update(dt) {
+  balls.forEach(b=>{
+    b.p+=speed*dt;
+
+    if(b.visualP===undefined)b.visualP=b.p;
+
+    // Lissage du déplacement
+    b.visualP+=(b.p-b.visualP)*Math.min(1,dt*12);
+  });
+
+  if(balls.length&&balls[balls.length-1].p>=path.total) {
+    endGame(false);
+    return;
+  }
+
+  for(let i=shots.length-1;i>=0;i--) {
+    const s=shots[i];
+    s.x+=s.vx*dt;
+    s.y+=s.vy*dt;
+
+    let hit=-1;
+
+    for(let j=0;j<balls.length;j++) {
+      const pos=pointAt(balls[j].visualP ?? balls[j].p);
+
+      if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
+        hit=j;
+        break;
+      }
     }
 
-    combo++;
-    score+=count*10*(combo>1?combo:1);
-
-    if(score>best) {
-      best=score;
-      try{localStorage.setItem(BEST_KEY,String(best));}catch(e){}
+    if(hit>=0) {
+      insertBall(s,hit);
+      shots.splice(i,1);
+      continue;
     }
 
-    updateHud();
-
-    const joinIndex=left;
-
-    if(joinIndex>0&&joinIndex<balls.length&&
-       balls[joinIndex-1].color===balls[joinIndex].color) {
-      resolveMatches(joinIndex);
-    } else {
-      combo=0;
+    if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30) {
+      shots.splice(i,1);
     }
   }
 
-  function insertBall(shot,index) {
-    if(index<0||index>=balls.length)return;
+  // Gestion des effets
+  effects.forEach(e=>e.life-=dt);
+  effects=effects.filter(e=>e.life>0);
 
-    const p=balls[index].p;
-
-    for(let i=index;i<balls.length;i++) {
-      balls[i].p+=SPACING;
-    }
-
-    balls.splice(index,0,{p,color:shot.color});
-    resolveMatches(index);
+  if(balls.length===0&&shots.length===0) {
+    endGame(true);
   }
+}
 
-  function update(dt) {
-    balls.forEach(b=>b.p+=speed*dt);
-
-    if(balls.length&&balls[balls.length-1].p>=path.total) {
-      endGame(false);
-      return;
-    }
-
-    for(let i=shots.length-1;i>=0;i--) {
-      const s=shots[i];
-      s.x+=s.vx*dt;
-      s.y+=s.vy*dt;
-
-      let hit=-1;
-
-      for(let j=0;j<balls.length;j++) {
-        const pos=pointAt(balls[j].p);
-        if(Math.hypot(s.x-pos.x,s.y-pos.y)<RADIUS*2+5) {
-          hit=j;
-          break;
-        }
-      }
-
-      if(hit>=0) {
-        insertBall(s,hit);
-        shots.splice(i,1);
-        continue;
-      }
-
-      if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30) {
-        shots.splice(i,1);
-      }
-    }
-
-    if(balls.length===0&&shots.length===0) {
-      endGame(true);
-    }
-  }
 
   function drawBackground() {
     const bg=ctx.createRadialGradient(450,310,30,450,310,620);
@@ -5710,13 +5751,59 @@ async function publish() {
     drawPath();
 
     balls.forEach(b=>{
-      if(b.p<0||b.p>path.total)return;
-      const p=pointAt(b.p);
-      drawOrb(p.x,p.y,b.color);
-    });
+  const visual=b.visualP ?? b.p;
+  if(visual<0||visual>path.total)return;
+
+  const p=pointAt(visual);
+  drawOrb(p.x,p.y,b.color);
+});
 
     shots.forEach(s=>drawOrb(s.x,s.y,s.color,10));
 
+   
+  // Effets visuels des impacts et combos
+  effects.forEach(e=>{
+    const progress=1-e.life/e.max;
+
+    ctx.save();
+    ctx.globalAlpha=e.life/e.max;
+
+    if(e.type==="combo") {
+      const radius=25+progress*85;
+
+      ctx.strokeStyle="#f3d28a";
+      ctx.lineWidth=4*(1-progress)+1;
+      ctx.shadowColor="#e9b65e";
+      ctx.shadowBlur=22;
+
+      ctx.beginPath();
+      ctx.arc(e.x,e.y,radius,0,Math.PI*2);
+      ctx.stroke();
+
+      ctx.fillStyle="#f5dc9c";
+      ctx.font="bold 24px Cinzel,serif";
+      ctx.textAlign="center";
+
+      if(e.count>=4) {
+        ctx.fillText("COMBO ×"+e.count,e.x,e.y-35-progress*25);
+      }
+    }
+
+    if(e.type==="impact") {
+      ctx.strokeStyle="#fff0b0";
+      ctx.lineWidth=3;
+      ctx.shadowColor="#fff0b0";
+      ctx.shadowBlur=15;
+
+      ctx.beginPath();
+      ctx.arc(e.x,e.y,12+progress*25,0,Math.PI*2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  });
+
+   
     drawLauncher();
 
     if(!running&&message) {
