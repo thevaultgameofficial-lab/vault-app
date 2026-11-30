@@ -5078,12 +5078,25 @@ function ensureNickname() {
     const s=data().stats, nickname=(state.profileName||localStorage.getItem("vault_leaderboard_nickname")||"Archiviste").slice(0,24);
     const score=s.wins*100+s.perfectWins*40+(s.bestByDifficulty.hard?.wins||0)*25;
     const best=s.bestTime||null;
-    const {error}=await lb.client.from("vault_sudoku_leaderboard").upsert({
-      player_id:lb.userId,nickname,score,wins:s.wins,best_time:best,
-      perfect_wins:s.perfectWins,games:s.games,updated_at:new Date().toISOString()
-    },{onConflict:"player_id"});
-    if(error)throw error;
-  }
+   
+const nickname =
+  state.profileName ||
+  localStorage.getItem("vault_leaderboard_nickname") ||
+  "Archiviste";
+
+const {error}=await lb.client.from("vault_sudoku_leaderboard").upsert({
+  player_id:lb.userId,
+  nickname,
+  score,
+  wins:s.wins,
+  best_time:best,
+  perfect_wins:s.perfectWins,
+  games:s.games,
+  updated_at:new Date().toISOString()
+},{onConflict:"player_id"});
+
+if(error)throw error;
+
 
   function attachProfile() {
     const profile=$("profileView");if(!profile)return;
