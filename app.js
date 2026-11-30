@@ -5173,7 +5173,7 @@ async function publish() {
 
   const W = 900, H = 620;
   const CENTER = { x: 450, y: 330 };
-  const SPACING = 29;
+  const SPACING = 23;
   const RADIUS = 12;
 
   const COLORS = [
@@ -5440,18 +5440,21 @@ try {
   }
 
   function fire() {
-    shots.push({
-      x:CENTER.x+Math.cos(angle)*44,
-      y:CENTER.y+Math.sin(angle)*44,
-      vx:Math.cos(angle)*570,
-      vy:Math.sin(angle)*570,
-      color:ammo
-    });
+  const shotColor = ammo;
 
-    ammo=nextAmmo;
-    nextAmmo=randomColor();
-    updateHud();
-  }
+  shots.push({
+    x: CENTER.x + Math.cos(angle) * 44,
+    y: CENTER.y + Math.sin(angle) * 44,
+    vx: Math.cos(angle) * 570,
+    vy: Math.sin(angle) * 570,
+    color: shotColor
+  });
+
+  ammo = nextAmmo;
+  nextAmmo = randomColor();
+
+  updateHud();
+}
 
   function swapAmmo() {
     const temp=ammo;
@@ -5465,11 +5468,10 @@ try {
 function resolveMatches(index) {
   if(index<0 || index>=balls.length) return;
 
-  const color=balls[index].color;
   let start=index;
   let end=index;
+  const color=balls[index].color;
 
-  // Trouver toutes les orbes identiques autour de l'impact
   while(start>0 && balls[start-1].color===color) start--;
   while(end<balls.length-1 && balls[end+1].color===color) end++;
 
@@ -5480,30 +5482,28 @@ function resolveMatches(index) {
   const pos=balls[start].visualP;
   const impact=pointAt(pos);
 
-  // Effet de disparition
-  for(let i=0;i<count;i++) {
-    for(let j=0;j<4;j++) {
-      const a=Math.random()*Math.PI*2;
-      const velocity=35+Math.random()*100;
+  // Particules de disparition
+  for(let i=0;i<count*4;i++) {
+    const a=Math.random()*Math.PI*2;
+    const velocity=35+Math.random()*100;
 
-      effects.push({
-        type:"particle",
-        x:impact.x,
-        y:impact.y,
-        vx:Math.cos(a)*velocity,
-        vy:Math.sin(a)*velocity,
-        life:.35+Math.random()*.3,
-        max:.65,
-        color:COLORS[color],
-        size:2+Math.random()*4
-      });
-    }
+    effects.push({
+      type:"particle",
+      x:impact.x,
+      y:impact.y,
+      vx:Math.cos(a)*velocity,
+      vy:Math.sin(a)*velocity,
+      life:.35+Math.random()*.3,
+      max:.65,
+      color:COLORS[color],
+      size:2+Math.random()*4
+    });
   }
 
-  // Supprimer le groupe
+  // Supprimer les billes
   balls.splice(start,count);
 
-  // Faire avancer progressivement les orbes situées derrière
+  // Rapprocher progressivement celles situées derrière
   const gap=count*SPACING;
 
   for(let i=0;i<start;i++) {
@@ -5515,7 +5515,7 @@ function resolveMatches(index) {
 
   updateHud();
 
-  // Vérifier une éventuelle réaction en chaîne
+  // Réaction en chaîne
   if(start>0 && start<balls.length) {
     if(balls[start-1].color===balls[start].color) {
       resolveMatches(start-1);
@@ -5530,18 +5530,19 @@ function resolveMatches(index) {
 function insertBall(shot,index) {
   if(index<0 || index>=balls.length) return;
 
-  const targetP = balls[index].p - SPACING;
-  const visualP = balls[index].visualP - SPACING;
+  // La nouvelle bille prend la place de la bille touchée
+  const p=balls[index].p;
+  const visualP=balls[index].visualP;
 
-  // Décaler les orbes suivantes
+  // Décaler les billes suivantes
   for(let i=index;i<balls.length;i++) {
-    balls[i].p += SPACING;
+    balls[i].p+=SPACING;
   }
 
-  // Insérer la nouvelle orbe
+  // Insérer la bille tirée
   balls.splice(index,0,{
-    p:targetP,
-    visualP:visualP,
+    p,
+    visualP,
     color:shot.color
   });
 
