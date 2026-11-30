@@ -5347,10 +5347,11 @@ try {
         <canvas id="orbsCanvas" width="900" height="620"></canvas>
 
         <div class="orbs-controls">
-          <button id="orbsSwap">⇄ ÉCHANGER</button>
-          <button id="orbsPause">Ⅱ PAUSE</button>
-          <button id="orbsExit">QUITTER</button>
-        </div>
+  <button id="orbsSwap">⇄ ÉCHANGER</button>
+  <button id="orbsPause">Ⅱ PAUSE</button>
+  <button id="orbsFullscreen">⛶ PLEIN ÉCRAN</button>
+  <button id="orbsExit">QUITTER</button>
+</div>
 
         <div class="orbs-help">
           Visez en déplaçant votre doigt ou votre souris.
@@ -5383,6 +5384,38 @@ try {
     });
 
     document.getElementById("orbsSwap").onclick=swapAmmo;
+   const fullscreenBtn = document.getElementById("orbsFullscreen");
+
+fullscreenBtn.onclick = async () => {
+  const game = host.querySelector(".orbs-game");
+
+  try {
+    if (!document.fullscreenElement) {
+      await game.requestFullscreen();
+
+      if (screen.orientation && screen.orientation.lock) {
+        try {
+          await screen.orientation.lock("landscape");
+        } catch (e) {
+          // Orientation non prise en charge par le navigateur
+        }
+      }
+
+      fullscreenBtn.textContent = "⛶ QUITTER PLEIN ÉCRAN";
+    } else {
+      await document.exitFullscreen();
+      fullscreenBtn.textContent = "⛶ PLEIN ÉCRAN";
+    }
+  } catch (e) {
+    console.warn("Plein écran non disponible :", e);
+  }
+};
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && fullscreenBtn.isConnected) {
+    fullscreenBtn.textContent = "⛶ PLEIN ÉCRAN";
+  }
+});
 
     document.getElementById("orbsPause").onclick=()=>{
       if(!running)return;
