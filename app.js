@@ -5384,32 +5384,47 @@ try {
     });
 
     document.getElementById("orbsSwap").onclick=swapAmmo;
-   const fullscreenBtn = document.getElementById("orbsFullscreen");
+  
+const fullscreenBtn = document.getElementById("orbsFullscreen");
 
 fullscreenBtn.onclick = async () => {
   const game = host.querySelector(".orbs-game");
 
   try {
-    if (!document.fullscreenElement) {
-      await game.requestFullscreen();
-
-      if (screen.orientation && screen.orientation.lock) {
-        try {
-          await screen.orientation.lock("landscape");
-        } catch (e) {
-          // Orientation non prise en charge par le navigateur
-        }
-      }
-
-      fullscreenBtn.textContent = "⛶ QUITTER PLEIN ÉCRAN";
-    } else {
+    if (document.fullscreenElement) {
       await document.exitFullscreen();
-      fullscreenBtn.textContent = "⛶ PLEIN ÉCRAN";
+      return;
     }
+
+    if (game.requestFullscreen) {
+      await game.requestFullscreen();
+    } else if (game.webkitRequestFullscreen) {
+      game.webkitRequestFullscreen();
+    } else {
+      fullscreenBtn.textContent = "PIVOTER LE TÉLÉPHONE";
+      return;
+    }
+
+    try {
+      if (screen.orientation?.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (e) {
+      // Le navigateur peut refuser le verrouillage
+    }
+
   } catch (e) {
-    console.warn("Plein écran non disponible :", e);
+    console.warn("Plein écran indisponible :", e);
+    fullscreenBtn.textContent = "PLEIN ÉCRAN INDISPONIBLE";
   }
 };
+
+document.addEventListener("fullscreenchange", () => {
+  fullscreenBtn.textContent = document.fullscreenElement
+    ? "⛶ QUITTER PLEIN ÉCRAN"
+    : "⛶ PLEIN ÉCRAN";
+});
+
 
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement && fullscreenBtn.isConnected) {
