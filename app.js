@@ -5612,24 +5612,20 @@ function insertBall(shot,index) {
 
  
 
+
 function update(dt) {
 
   // Mouvement de la chaîne
   for(let i=0;i<balls.length;i++) {
     const b=balls[i];
 
-    b.p+=speed*dt;
-
-    // Chaque bille reste espacée de SPACING
-    // par rapport à la bille qui la précède
-    if(i>0) {
-      const previous=balls[i-1];
-      const target=previous.p-SPACING;
-
-      b.p=target;
+    if(i===0) {
+      b.p+=speed*dt;
+    } else {
+      b.p=balls[i-1].p-SPACING;
     }
 
-    // Animation fluide vers la position logique
+    // Rapprochement visuel progressif
     const visual=b.visualP ?? b.p;
     b.visualP=visual+(b.p-visual)*Math.min(1,dt*12);
   }
@@ -5668,35 +5664,31 @@ function update(dt) {
     }
   }
 
-  // Particules
- for(let i=effects.length-1;i>=0;i--) {
-  const e=effects[i];
+  // Particules et effets
+  for(let i=effects.length-1;i>=0;i--) {
+    const e=effects[i];
 
-  e.life-=dt;
+    e.life-=dt;
 
-  if(e.type==="particle") {
-    e.x+=e.vx*dt;
-    e.y+=e.vy*dt;
+    if(e.type==="particle") {
+      e.x+=e.vx*dt;
+      e.y+=e.vy*dt;
 
-    const friction=Math.pow(.08,dt);
+      const friction=Math.pow(.08,dt);
+      e.vx*=friction;
+      e.vy*=friction;
+    }
 
-    e.vx*=friction;
-    e.vy*=friction;
+    if(e.life<=0) {
+      effects.splice(i,1);
+    }
   }
-
-  if(e.life<=0) {
-    effects.splice(i,1);
-  }
-}
 
   if(balls.length===0 && shots.length===0) {
     endGame(true);
   }
 }
-
-
-
-  
+ 
 function drawBackground() {
   ctx.save();
 
