@@ -5073,18 +5073,52 @@ function ensureNickname() {
   }
   function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-  async function publish() {
-    const lb=window.VAULT_LEADERBOARD;if(!lb?.client||!lb.userId)return;
-    const s=data().stats, nickname=(state.profileName||localStorage.getItem("vault_leaderboard_nickname")||"Archiviste").slice(0,24);
-    const score=s.wins*100+s.perfectWins*40+(s.bestByDifficulty.hard?.wins||0)*25;
-    const best=s.bestTime||null;
-   
-const {error}=await lb.client.from("vault_sudoku_leaderboard").upsert({
-      player_id:lb.userId,nickname,score,wins:s.wins,best_time:best,
-      perfect_wins:s.perfectWins,games:s.games,updated_at:new Date().toISOString()
-    },{onConflict:"player_id"});
-    if(error)throw error;
-  }
+ 
+async function publish() {
+  const lb = window.VAULT_LEADERBOARD;
+  if (!lb?.client || !lb.userId) return;
+
+  const s = data().stats;
+
+  // Récupération du pseudo depuis le classement général
+  const { data: player, error: profileError } = await lb.client
+    .from("vault_leaderboard")
+    .select("nickname")
+    .eq("player_id", lb.userId)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  const nickname = (
+    player?.nickname ||
+    state.profileName ||
+    localStorage.getItem("vault_leaderboard_nickname") ||
+    "Archiviste"
+  ).slice(0, 24);
+
+  const score =
+    s.wins * 100 +
+    s.perfectWins * 40 +
+    (s.bestByDifficulty.hard?.wins || 0) * 25;
+
+  const best = s.bestTime || null;
+
+  const { error } = await lb.client
+    .from("vault_sudoku_leaderboard")
+    .upsert({
+      player_id: lb.userId,
+      nickname,
+      score,
+      wins: s.wins,
+      best_time: best,
+      perfect_wins: s.perfectWins,
+      games: s.games,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "player_id" });
+
+  if (error) throw error;
+}
+
 
 
   function attachProfile() {
