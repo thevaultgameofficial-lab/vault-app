@@ -2636,3 +2636,137 @@ body.portal-transition::after {
     animation: none;
   }
 }
+
+
+/* =========================================
+   VAULT — TEMPLE DES ORBES V3
+   Widescreen arcade layout
+========================================= */
+
+#orbsView {
+  width: 100%;
+}
+
+#orbsView .page-intro {
+  width: min(760px, calc(100vw - 32px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+#orbsView .orbs-game-card {
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  margin-left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-color: rgba(216, 187, 122, .38);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, .48),
+    0 0 35px rgba(111, 68, 153, .10),
+    inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* HUD */
+#orbsView .orbs-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+#orbsView .orbs-hud-item {
+  text-align: center;
+  padding: 10px 6px;
+  border-right: 1px solid rgba(216,187,122,.14);
+}
+
+#orbsView .orbs-hud-item:last-child {
+  border-right: 0;
+}
+
+/* Plateau */
+#orbsView #orbsCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* Commandes */
+#orbsView .orbs-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+}
+
+#orbsView .orbs-controls button {
+  min-width: 105px;
+  min-height: 38px;
+  padding: 9px 15px;
+  border: 1px solid rgba(216,187,122,.42);
+  border-radius: 5px;
+  background: linear-gradient(145deg, #211a2c, #15121c);
+  color: var(--gold2);
+  letter-spacing: .07em;
+  transition: .25s ease;
+}
+
+#orbsView .orbs-controls button:hover {
+  border-color: var(--gold2);
+  background: #30243c;
+  box-shadow: 0 0 18px rgba(216,187,122,.12);
+}
+
+/* Instructions */
+#orbsView .orbs-help {
+  padding: 13px 20px;
+  line-height: 1.7;
+  text-align: center;
+  border-top: 1px solid rgba(216,187,122,.12);
+}
+
+/* Sanctuaire */
+#orbsView .orbs-message {
+  padding: 17px 12px;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: .12em;
+  color: var(--gold2);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216,187,122,.07),
+    transparent
+  );
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  #orbsView .page-intro,
+  #orbsView .orbs-game-card {
+    width: calc(100vw - 24px);
+  }
+
+  #orbsView .orbs-hud {
+    gap: 3px;
+    padding: 10px 6px;
+  }
+
+  #orbsView .orbs-hud-item {
+    padding: 8px 3px;
+  }
+
+  #orbsView .orbs-controls {
+    gap: 7px;
+    padding: 12px 6px;
+  }
+
+  #orbsView .orbs-controls button {
+    min-width: 88px;
+    padding: 8px;
+    font-size: 10px;
+  }
+}
