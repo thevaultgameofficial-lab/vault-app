@@ -3215,3 +3215,92 @@ body.portal-transition::after {
   }
 }
 
+
+/* =========================================
+   ORBS V8 — IMMERSIVE MOBILE ARCADE
+========================================= */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #orbsView .orbs-game:fullscreen {
+    width: 100vw;
+    height: 100dvh;
+    padding: 3px 6px;
+    gap: 3px;
+    justify-content: space-evenly;
+    overflow: hidden;
+  }
+
+  /* HUD compact */
+  #orbsView .orbs-game:fullscreen .orbs-hud {
+    width: 100%;
+    max-width: 900px;
+    padding: 2px 8px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item {
+    padding: 2px 6px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item small {
+    font-size: 9px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-hud-item strong {
+    font-size: 15px;
+  }
+
+  /* Terrain agrandi */
+  #orbsView .orbs-game:fullscreen #orbsCanvas {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 75px);
+    flex: 1 1 auto;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  /* Commandes discrètes */
+  #orbsView .orbs-game:fullscreen .orbs-controls {
+    width: 100%;
+    max-width: 900px;
+    padding: 2px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-controls button {
+    padding: 5px 9px;
+    font-size: 10px;
+    min-height: 28px;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-help {
+    display: none;
+  }
+
+  #orbsView .orbs-game:fullscreen .orbs-message {
+    font-size: 11px;
+    margin: 0;
+  }
+}
+
+/* Portrait : terrain aussi grand que possible */
+@media (max-width: 900px) and (orientation: portrait) {
+
+  #orbsView .orbs-game:fullscreen {
+    padding: 5px;
+    gap: 5px;
+  }
+
+  #orbsView .orbs-game:fullscreen #orbsCanvas {
+    width: 100%;
+    height: auto;
+    max-height: 68dvh;
+    object-fit: contain;
+  }
+}
+
