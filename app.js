@@ -5197,6 +5197,7 @@ let running = false;
 let lastTime = 0;
 let message = "";
 let combo = 0;
+let recoilDistance = 0;
 
 const BEST_KEY = "vault_orbs_best_v1";
 
@@ -5471,6 +5472,7 @@ document.addEventListener("fullscreenchange", () => {
     balls=[];
     shots=[];
     combo=0;
+    recoilDistance=0;
 
     for(let i=0;i<count;i++) {
 const p=-i*SPACING;
@@ -5584,6 +5586,11 @@ function resolveMatches(index) {
 
   // Suppression du groupe
   balls.splice(start,count);
+ // Recul de la chaîne après une destruction
+recoilDistance = Math.max(
+  recoilDistance,
+  count * SPACING * 0.8
+);
  // Garder uniquement des couleurs présentes sur le parcours
 if (balls.length > 0) {
   const available = new Set(balls.map(b => b.color));
@@ -5661,14 +5668,21 @@ function insertBall(shot,index) {
  
 
 
+
 function update(dt) {
 
-  // Mouvement de la chaîne
+  // Mouvement de la chaîne avec recul après destruction
   for(let i=0;i<balls.length;i++) {
     const b=balls[i];
 
     if(i===0) {
-      b.p+=speed*dt;
+      if(recoilDistance>0) {
+        const step=Math.min(recoilDistance,speed*dt*2.2);
+        b.p-=step;
+        recoilDistance-=step;
+      } else {
+        b.p+=speed*dt;
+      }
     } else {
       b.p=balls[i-1].p-SPACING;
     }
@@ -5736,6 +5750,7 @@ function update(dt) {
     endGame(true);
   }
 }
+
  
 function drawBackground() {
   ctx.save();
