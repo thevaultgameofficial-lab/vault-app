@@ -1,5 +1,3 @@
-
-
 const ARTIFACTS = [
  {
   id:'coin',
@@ -5304,6 +5302,16 @@ try {
     return Math.floor(Math.random()*Math.min(4+Math.floor(level/3),COLORS.length));
   }
 
+ function randomPathColor() {
+  const available = [...new Set(balls.map(b => b.color))];
+
+  if (available.length === 0) {
+    return randomColor();
+  }
+
+  return available[Math.floor(Math.random() * available.length)];
+}
+ 
   function updateHud() {
     const el=id=>document.getElementById(id);
     if(el("orbsLevel"))el("orbsLevel").textContent=level;
@@ -5425,8 +5433,8 @@ const p=-i*SPACING;
   });
 }
 
-    ammo=randomColor();
-    nextAmmo=randomColor();
+    ammo=randomPathColor();
+nextAmmo=randomPathColor();
     message="";
     running=true;
     lastTime=0;
@@ -5450,8 +5458,7 @@ const p=-i*SPACING;
   });
 
   ammo = nextAmmo;
-  nextAmmo = randomColor();
-
+nextAmmo = randomPathColor();
   updateHud();
 }
 
@@ -5529,6 +5536,18 @@ function resolveMatches(index) {
 
   // Suppression du groupe
   balls.splice(start,count);
+ // Garder uniquement des couleurs présentes sur le parcours
+if (balls.length > 0) {
+  const available = new Set(balls.map(b => b.color));
+
+  if (!available.has(ammo)) {
+    ammo = randomPathColor();
+  }
+
+  if (!available.has(nextAmmo)) {
+    nextAmmo = randomPathColor();
+  }
+}
 
   // Récompense
   score+=count*10;
