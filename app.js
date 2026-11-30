@@ -5206,7 +5206,6 @@ try {
 } catch(e) {}
 
   const waypoints = [
-    const waypoints = [
   [-40,310],
   [53,110],
   [293,55],
@@ -5743,17 +5742,6 @@ for(let i=shots.length-1;i>=0;i--) {
     shots.splice(i,1);
   }
 }
-
-    if(hit>=0) {
-      insertBall(s,hit);
-      shots.splice(i,1);
-      continue;
-    }
-
-    if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30) {
-      shots.splice(i,1);
-    }
-  }
 
   // Particules et effets
   for(let i=effects.length-1;i>=0;i--) {
