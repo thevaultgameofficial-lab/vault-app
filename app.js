@@ -5589,7 +5589,7 @@ function resolveMatches(index) {
  // Recul de la chaîne après une destruction
 recoilDistance = Math.max(
   recoilDistance,
-  count * SPACING * 0.8
+  count * SPACING * 0.2
 );
  // Garder uniquement des couleurs présentes sur le parcours
 if (balls.length > 0) {
