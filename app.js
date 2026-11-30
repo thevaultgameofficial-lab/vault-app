@@ -5185,20 +5185,26 @@ async function publish() {
     "#e987c9"
   ];
 
-  let canvas, ctx, raf = null;
-  let balls = [], shots = [], effects = [];  let angle = -Math.PI / 2;
-  let ammo = 0, nextAmmo = 1;
-  let speed = 42;
-  let running = false;
-  let lastTime = 0;
-  let message = "";
-  let combo = 0;
+ let canvas, ctx, raf = null;
+let balls = [], shots = [], effects = [];
 
-  const BEST_KEY = "vault_orbs_best_v1";
+let level = 1;
+let score = 0;
+let best = 0;
 
-  try {
-    best = Number(localStorage.getItem(BEST_KEY)) || 0;
-  } catch(e) {}
+let angle = -Math.PI / 2;
+let ammo = 0, nextAmmo = 1;
+let speed = 42;
+let running = false;
+let lastTime = 0;
+let message = "";
+let combo = 0;
+
+const BEST_KEY = "vault_orbs_best_v1";
+
+try {
+  best = Number(localStorage.getItem(BEST_KEY)) || 0;
+} catch(e) {}
 
   const waypoints = [
     [-30,310],
