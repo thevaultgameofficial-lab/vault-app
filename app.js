@@ -628,6 +628,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   document.head.appendChild(style)
  }
 
+ // =========================================
+// VAULT — DEVELOPER ACCESS
+// =========================================
+
+const VAULT_DEV_ACCESS = false;
+ 
  function createConsole(){
   if(document.getElementById("vaultDevOverlay"))return;
   const button=document.createElement("button");
@@ -868,14 +874,22 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  }
 
  document.addEventListener("keydown",event=>{
+  if(!VAULT_DEV_ACCESS)return;
+
   if(event.ctrlKey&&event.shiftKey&&event.key.toLowerCase()==="d"){
    event.preventDefault();
    openConsole()
   }
-  if(event.key==="Escape")closeConsole()
- });
 
- function init(){addStyles();createConsole()}
+  if(event.key==="Escape")closeConsole()
+});
+
+ function init(){
+  if(!VAULT_DEV_ACCESS)return;
+  addStyles();
+  createConsole();
+}
+init();
  init();
 
  const originalRender=render;
