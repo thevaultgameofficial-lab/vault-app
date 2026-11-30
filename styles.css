@@ -3066,3 +3066,43 @@ body.portal-transition::after {
   }
 }
 
+
+/* =========================================
+   VAULT — TEMPLE DES ORBES
+   V5 · CENTRAGE FIX
+========================================= */
+
+#orbsView {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#orbsView .page-intro,
+#orbsView .orbs-game-card {
+  position: relative;
+  left: auto;
+  right: auto;
+  margin-left: auto;
+  margin-right: auto;
+  transform: none;
+  box-sizing: border-box;
+}
+
+#orbsView .orbs-game-card {
+  width: min(760px, 100%);
+  max-width: 100%;
+}
+
+#orbsView .orbs-game {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#orbsView #orbsCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
