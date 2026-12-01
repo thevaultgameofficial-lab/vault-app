@@ -452,7 +452,61 @@ function showToast(message){
  toastTimer=setTimeout(()=>el.classList.remove('show'),2400)
 }
 
+/* =========================================
+   VAULT — PROFILE HUB NAVIGATION
+========================================= */
 
+(() => {
+  const hub = document.getElementById('vaultProfileHub');
+  const dashboard = document.getElementById('vaultProfileDashboard');
+  const panel = document.getElementById('vaultProfileCategoryPanel');
+  const title = document.getElementById('vaultProfileCategoryTitle');
+  const content = document.getElementById('vaultProfileCategoryContent');
+  const back = document.getElementById('vaultProfileBack');
+
+  if (!hub || !dashboard || !panel || !title || !content || !back) return;
+
+  const categories = {
+    achievements: 'Succès & trophées',
+    missions: 'Missions secondaires',
+    awakening: 'Éveil des reliques',
+    titles: 'Titres',
+    relics: 'Collection de reliques',
+    games: 'Maîtrise des jeux',
+    stats: 'Statistiques',
+    daily: 'Récompenses quotidiennes',
+    settings: 'Paramètres & données'
+  };
+
+  function openCategory(category) {
+  if (!categories[category]) return;
+
+  title.textContent = categories[category];
+
+  dashboard.hidden = true;
+  panel.hidden = false;
+  panel.dataset.activeCategory = category;
+
+  content.querySelectorAll('[data-profile-panel]').forEach(item => {
+    item.hidden = item.dataset.profilePanel !== category;
+  });
+}
+
+  function closeCategory() {
+    panel.hidden = true;
+    dashboard.hidden = false;
+    panel.dataset.activeCategory = '';
+    content.innerHTML = '';
+  }
+
+  hub.querySelectorAll('[data-profile-category]').forEach(button => {
+    button.addEventListener('click', () => {
+      openCategory(button.dataset.profileCategory);
+    });
+  });
+
+  back.addEventListener('click', closeCategory);
+})();
 
 /* =========================================
    VAULT — CINEMATIC NAVIGATION 4.0
@@ -2387,8 +2441,7 @@ function updateProfile(){
     }).join("");
 
     const html = `
-      <div style="margin-top:22px;" id="vaultAchievements06">
-        <div style="
+<div style="margin-top:22px;" id="vaultAchievements06" data-profile-panel="achievements">        <div style="
           display:flex;
           align-items:center;
           justify-content:space-between;
@@ -2425,13 +2478,25 @@ function updateProfile(){
       </div>
     `;
 
-    let container = document.getElementById("vaultAchievements06");
+   const mount = document.getElementById("vaultProfileCategoryContent");
 
-    if (!container) {
-      profile.insertAdjacentHTML("beforeend", html);
-    } else if (container.outerHTML !== html) {
-      container.outerHTML = html;
-    }
+if (!mount) return;
+
+let container = document.getElementById("vaultAchievements06");
+
+if (!container) {
+  mount.insertAdjacentHTML("beforeend", html);
+} else if (container.outerHTML !== html) {
+  container.outerHTML = html;
+}
+
+const updatedContainer = document.getElementById("vaultAchievements06");
+
+if (updatedContainer) {
+  updatedContainer.hidden =
+    document.getElementById("vaultProfileCategoryPanel")
+      ?.dataset.activeCategory !== "achievements";
+}
   }
 
   // Observe les changements de l'application
