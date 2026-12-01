@@ -3745,3 +3745,17 @@ body.portal-transition::after {
 #profileView [hidden] {
   display: none !important;
 }
+
+
+/* VAULT — CUSTOM BACKGROUND */
+
+body {
+  background-image:
+    linear-gradient(rgba(13, 14, 17, .72), rgba(13, 14, 17, .82)),
+    url("./images/vault-background.jpg"),
+    radial-gradient(ellipse at 50% -15%, #29251d 0, transparent 42%);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
