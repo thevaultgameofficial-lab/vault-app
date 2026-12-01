@@ -452,6 +452,7 @@ function showToast(message){
  toastTimer=setTimeout(()=>el.classList.remove('show'),2400)
 }
 
+
 /* =========================================
    VAULT — PROFILE HUB NAVIGATION
 ========================================= */
@@ -462,41 +463,58 @@ function showToast(message){
   const panel = document.getElementById('vaultProfileCategoryPanel');
   const title = document.getElementById('vaultProfileCategoryTitle');
   const content = document.getElementById('vaultProfileCategoryContent');
-  const back = document.getElementById('vaultProfileBack');
 
-  if (!hub || !dashboard || !panel || !title || !content || !back) return;
+  if (!hub || !dashboard || !panel || !title || !content) return;
 
   const categories = {
-    achievements: 'Succès & trophées',
-    missions: 'Missions secondaires',
-    awakening: 'Éveil des reliques',
-    titles: 'Titres',
-    relics: 'Collection de reliques',
-    games: 'Maîtrise des jeux',
-    stats: 'Statistiques',
-    daily: 'Récompenses quotidiennes',
-    settings: 'Paramètres & données'
+    achievements: '🏆 Succès & trophées',
+    missions: '📜 Missions secondaires',
+    awakening: '✨ Éveil des reliques',
+    titles: '🏅 Titres',
+    relics: '💎 Collection de reliques',
+    games: '🎮 Maîtrise des jeux',
+    stats: '📊 Statistiques',
+    daily: '🎁 Récompenses quotidiennes',
+    settings: '⚙️ Données & paramètres'
   };
 
   function openCategory(category) {
-  if (!categories[category]) return;
+    if (!categories[category]) return;
 
-  title.textContent = categories[category];
+    const alreadyOpen =
+      !panel.hidden &&
+      panel.dataset.activeCategory === category;
 
-  dashboard.hidden = true;
-  panel.hidden = false;
-  panel.dataset.activeCategory = category;
+    if (alreadyOpen) {
+      closeCategory();
+      return;
+    }
 
-  content.querySelectorAll('[data-profile-panel]').forEach(item => {
-    item.hidden = item.dataset.profilePanel !== category;
-  });
-}
+    title.textContent = categories[category];
+    panel.dataset.activeCategory = category;
+
+    dashboard.hidden = false;
+    panel.hidden = false;
+
+    content.querySelectorAll('[data-profile-panel]').forEach(item => {
+      item.hidden = item.dataset.profilePanel !== category;
+    });
+
+    hub.querySelectorAll('[data-profile-category]').forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.dataset.profileCategory === category
+      );
+    });
+  }
 
   function closeCategory() {
     panel.hidden = true;
-    dashboard.hidden = false;
     panel.dataset.activeCategory = '';
-    content.innerHTML = '';
+
+    hub.querySelectorAll('[data-profile-category]').forEach(button => {
+      button.classList.remove('active');
+    });
   }
 
   hub.querySelectorAll('[data-profile-category]').forEach(button => {
@@ -504,8 +522,6 @@ function showToast(message){
       openCategory(button.dataset.profileCategory);
     });
   });
-
-  back.addEventListener('click', closeCategory);
 })();
 
 /* =========================================
