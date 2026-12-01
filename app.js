@@ -4706,7 +4706,8 @@ function ensureNickname() {
       console.error("VAULT Publish:", error);
     }
   }
-
+window.getArchivistRank=getArchivistRank;
+ 
   function createLeaderboardUI() {
     if (document.getElementById("leaderboardView")) return;
 
