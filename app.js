@@ -341,6 +341,10 @@ function render(){
  document.getElementById('collectionProgressText').textContent=`${unlockedCount()} / 10`;
  document.getElementById('collectionProgressBar').style.width=`${unlockedCount()*10}%`;
  document.getElementById('profileLevel').textContent=String(level()).padStart(2,'0');
+ const rankElement=document.getElementById('profileRank');
+ if(rankElement)rankElement.textContent=window.getArchivistRank
+ ? window.getArchivistRank()
+ : 'Novice';
  const inLevel=state.xp%100;
  document.getElementById('levelProgressText').textContent=`${inLevel} / 100 XP`;
  document.getElementById('levelProgressBar').style.width=`${inLevel}%`;
@@ -348,7 +352,6 @@ function render(){
  renderArtifacts();
  renderChallenge();
 }
-
 
 function renderArtifacts(){
  const grid=document.getElementById('artifactGrid');
