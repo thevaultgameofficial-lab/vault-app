@@ -450,6 +450,8 @@ function renderRPG(){
 
  document.querySelectorAll('[data-rpg-slot]').forEach(element => {
   const slot = element.dataset.rpgSlot;
+  element.classList.remove('rpg-selected-slot');
+element.onclick = null;
   const itemId = equipment[slot];
   const item = ARTIFACTS.find(a => a.id === itemId);
 
@@ -473,6 +475,90 @@ function renderRPG(){
 
 }
 
+
+function openRPGEquipmentPicker(slot){
+
+ const picker = document.getElementById('rpgEquipmentPicker');
+ const itemsContainer = document.getElementById('rpgPickerItems');
+ const pickerTitle = document.getElementById('rpgPickerTitle');
+
+ if(!picker || !itemsContainer || !pickerTitle) return;
+
+ const labels = {
+  head:'👑 Tête',
+  face:'🎭 Visage',
+  torso:'🧥 Torse',
+  hands:'🧤 Mains',
+  legs:'👖 Jambes',
+  feet:'👢 Pieds',
+  mainHand:'⚔️ Arme',
+  offHand:'🛡️ Main secondaire',
+  back:'🎒 Dos',
+  accessory:'💍 Accessoire'
+ };
+
+ pickerTitle.textContent = `Choisir : ${labels[slot]}`;
+ itemsContainer.innerHTML = '';
+
+ const available = ARTIFACTS.filter(item =>
+  state.unlocked.includes(item.id) &&
+  item.equipment?.enabled === true &&
+  item.equipment.slot === slot
+ );
+
+ if(available.length === 0){
+  itemsContainer.innerHTML = '<p class="muted">Aucun équipement disponible pour cet emplacement.</p>';
+ }
+
+ available.forEach(item => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `${item.symbol} ${item.name[language]}`;
+  button.addEventListener('click', () => {
+   state.rpg.equipment[slot] = item.id;
+   saveState();
+   renderRPG();
+   picker.hidden = true;
+  });
+  itemsContainer.appendChild(button);
+ });
+
+ picker.hidden = false;
+}
+
+document.querySelectorAll('[data-rpg-slot]').forEach(element => {
+ if(element.dataset.rpgClickReady === 'true') return;
+
+ element.dataset.rpgClickReady = 'true';
+
+ element.addEventListener('click', () => {
+
+  document.querySelectorAll('[data-rpg-slot]').forEach(el => {
+   el.classList.remove('rpg-selected-slot');
+  });
+
+  element.classList.add('rpg-selected-slot');
+
+  openRPGEquipmentPicker(element.dataset.rpgSlot);
+
+ });
+});
+
+document.getElementById('rpgPickerClose')?.addEventListener('click', () => {
+ document.getElementById('rpgEquipmentPicker').hidden = true;
+});
+
+document.getElementById('rpgUnequipButton')?.addEventListener('click', () => {
+ const picker = document.getElementById('rpgEquipmentPicker');
+ const slot = document.querySelector('[data-rpg-slot].rpg-selected-slot');
+
+ if(!slot) return;
+
+ state.rpg.equipment[slot.dataset.rpgSlot] = null;
+ saveState();
+ renderRPG();
+ picker.hidden = true;
+});
 
 function renderArtifacts(){
  const grid=document.getElementById('artifactGrid');
