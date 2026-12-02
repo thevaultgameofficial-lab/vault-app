@@ -752,6 +752,29 @@
       TON HÉRITAGE · TON ÉQUIPEMENT · TA PUISSANCE
     </p>
 
+    
+<div id="rpgEquipmentPicker" class="panel" hidden style="
+  margin-top:15px;
+  padding:16px;
+  border:1px solid rgba(155,128,232,.4);
+">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3 id="rpgPickerTitle">Choisir un équipement</h3>
+    <button type="button" id="rpgPickerClose">✕</button>
+  </div>
+
+  <div id="rpgPickerItems" style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;
+  "></div>
+
+  <button type="button" id="rpgUnequipButton" style="margin-top:12px;">
+    Retirer l'équipement
+  </button>
+</div>
+
+    
   </section>
 
 </div>
