@@ -542,6 +542,7 @@ function showToast(message){
 
   const categories = {
     achievements: '🏆 Succès & trophées',
+    rpg: '⚔️ Personnage RPG',
     missions: '📜 Missions secondaires',
     awakening: '✨ Éveil des reliques',
     titles: '🏅 Titres',
