@@ -445,6 +445,32 @@ function renderRPG(){
  document.getElementById('rpgDefense').textContent = stats.defense ?? 5;
  document.getElementById('rpgMagic').textContent = stats.magic ?? 5;
  document.getElementById('rpgLuck').textContent = stats.luck ?? 5;
+ 
+ const equipment = rpg.equipment || {};
+
+ document.querySelectorAll('[data-rpg-slot]').forEach(element => {
+  const slot = element.dataset.rpgSlot;
+  const itemId = equipment[slot];
+  const item = ARTIFACTS.find(a => a.id === itemId);
+
+  const labels = {
+   head:'👑 Tête',
+   face:'🎭 Visage',
+   torso:'🧥 Torse',
+   hands:'🧤 Mains',
+   legs:'👖 Jambes',
+   feet:'👢 Pieds',
+   mainHand:'⚔️ Arme',
+   offHand:'🛡️ Main secondaire',
+   back:'🎒 Dos',
+   accessory:'💍 Accessoire'
+  };
+
+  element.innerHTML = item
+   ? `${labels[slot]} <strong>${item.symbol} ${item.name[language]}</strong>`
+   : `${labels[slot]} <strong>—</strong>`;
+ });
+
 }
 
 
