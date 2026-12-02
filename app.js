@@ -5056,6 +5056,180 @@ window.getArchivistRank=getArchivistRank;
     if(wrong){notify(`${wrong} erreur(s) à corriger.`);return;}
     finishGame();
   }
+
+ function showVictoryCelebration(earned) {
+  // Évite plusieurs animations simultanées
+  document.getElementById("sudokuVictory")?.remove();
+
+  if (!document.getElementById("sudokuVictoryStyles")) {
+    const style = document.createElement("style");
+    style.id = "sudokuVictoryStyles";
+    style.textContent = `
+      #sudokuVictory {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        pointer-events: none;
+        background: radial-gradient(ellipse at center,
+          rgba(35,20,60,.28), rgba(8,7,18,.18), transparent 75%);
+        animation: victoryFade 7s ease forwards;
+      }
+
+      .sv-message {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        padding: 34px 25px;
+        max-width: 90%;
+        border: 1px solid rgba(216,187,122,.65);
+        border-radius: 22px;
+        background: linear-gradient(145deg,
+          rgba(28,22,43,.96), rgba(12,13,22,.96));
+        box-shadow: 0 0 45px rgba(216,187,122,.22),
+                    0 0 100px rgba(135,85,220,.2);
+        animation: victoryAppear .9s cubic-bezier(.16,1,.3,1) both;
+      }
+
+      .sv-eyebrow {
+        color: #d8bb7a;
+        font-size: 11px;
+        letter-spacing: 4px;
+        margin-bottom: 12px;
+      }
+
+      .sv-title {
+        color: #f0dca9;
+        font-family: 'Cinzel Decorative', serif;
+        font-size: clamp(38px, 9vw, 68px);
+        line-height: 1.15;
+        text-shadow: 0 0 15px rgba(240,220,169,.7),
+                     0 0 40px rgba(216,187,122,.45);
+        margin: 0 0 14px;
+      }
+
+      .sv-subtitle {
+        color: #eee5d3;
+        font-size: 16px;
+        margin-bottom: 22px;
+      }
+
+      .sv-reward {
+        color: #d8bb7a;
+        font-family: 'Cinzel', serif;
+        font-size: 23px;
+        font-weight: bold;
+        text-shadow: 0 0 15px rgba(216,187,122,.5);
+      }
+
+      .sv-close {
+        pointer-events: auto;
+        display: block;
+        margin: 24px auto 0;
+        padding: 9px 22px;
+        border: 1px solid rgba(216,187,122,.5);
+        border-radius: 30px;
+        color: #f0dca9;
+        background: rgba(216,187,122,.1);
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .sv-firework {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        left: var(--start-x);
+        top: var(--start-y);
+        background: var(--color);
+        box-shadow: 0 0 8px var(--color);
+        animation: svBurst 1.5s ease-out forwards;
+      }
+
+      @keyframes svBurst {
+        0% { transform: translate(0,0) scale(1.5); opacity: 1; }
+        80% { opacity: 1; }
+        100% {
+          transform: translate(var(--move-x),var(--move-y)) scale(0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes victoryAppear {
+        from { opacity: 0; transform: scale(.55) translateY(35px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      @keyframes victoryFade {
+        0%, 75% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #sudokuVictory, .sv-message, .sv-firework {
+          animation-duration: .01ms !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = "sudokuVictory";
+  overlay.setAttribute("aria-live", "assertive");
+
+  const message = document.createElement("div");
+  message.className = "sv-message";
+  message.innerHTML = `
+    <div class="sv-eyebrow">✦ VAULT · SUDOKU ✦</div>
+    <h2 class="sv-title">VICTOIRE !</h2>
+    <div class="sv-subtitle">Votre esprit a triomphé.</div>
+    <div class="sv-reward"></div>
+    <button class="sv-close" type="button">Continuer</button>
+  `;
+
+  message.querySelector(".sv-reward").textContent =
+    earned ? `✦ +${earned} XP ✦` : "✦ ARCHIVE VALIDÉE ✦";
+
+  message.querySelector(".sv-close").addEventListener("click", () => {
+    overlay.remove();
+  });
+
+  overlay.appendChild(message);
+
+  // Quatre explosions de feu d'artifice
+  const colors = ["#f0dca9", "#d8bb7a", "#b99aff", "#ffffff"];
+
+  [
+    [18, 24], [78, 20], [28, 72], [83, 68]
+  ].forEach(([x, y], burstIndex) => {
+    for (let i = 0; i < 22; i++) {
+      const particle = document.createElement("span");
+      particle.className = "sv-firework";
+
+      const angle = (Math.PI * 2 * i) / 22;
+      const distance = 65 + Math.random() * 105;
+
+      particle.style.setProperty("--start-x", `${x}%`);
+      particle.style.setProperty("--start-y", `${y}%`);
+      particle.style.setProperty("--move-x", `${Math.cos(angle) * distance}px`);
+      particle.style.setProperty("--move-y", `${Math.sin(angle) * distance}px`);
+      particle.style.setProperty("--color", colors[(i + burstIndex) % colors.length]);
+      particle.style.animationDelay = `${burstIndex * .35 + Math.random() * .25}s`;
+
+      overlay.appendChild(particle);
+    }
+  });
+
+  document.body.appendChild(overlay);
+
+  setTimeout(() => overlay.remove(), 7500);
+}
+ 
   async function finishGame() {
     const g=data().current;if(!g||g.completed)return;
     g.completed=true;g.elapsed=Math.floor((Date.now()-g.startedAt)/1000);
@@ -5077,8 +5251,7 @@ window.getArchivistRank=getArchivistRank;
     refreshAchievements();saveGame();
     if(typeof render==="function")render();
     renderGame();
-    notify(earned?`Archive validée : +${earned} XP !`:"Archive validée ! Tes points Sudoku sont enregistrés.");
-    try {
+showVictoryCelebration(earned);    try {
       const api=window.VAULT_SUDOKU;
       if(api&&api.publish)await api.publish();
       if(window.VAULT_LEADERBOARD?.publish)await window.VAULT_LEADERBOARD.publish();
