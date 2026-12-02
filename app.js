@@ -421,8 +421,32 @@ function render(){
  document.getElementById('levelProgressBar').style.width=`${inLevel}%`;
  document.getElementById('streakLabel').textContent=`${state.completedDays.length} ${state.completedDays.length===1?t('streak'):t('days')}`;
  renderArtifacts();
+ renderRPG();
  renderChallenge();
 }
+
+
+function renderRPG(){
+ const rpg = state.rpg || {};
+ const stats = rpg.baseStats || {};
+
+ const avatar = document.getElementById('rpgAvatarPreview');
+ const name = document.getElementById('rpgCharacterName');
+ const characterLevel = document.getElementById('rpgCharacterLevel');
+
+ if(!avatar || !name || !characterLevel) return;
+
+ avatar.textContent = state.avatar || '🗝️';
+ name.textContent = state.profileName || 'Archiviste';
+ characterLevel.textContent = `Niveau ${String(level()).padStart(2,'0')}`;
+
+ document.getElementById('rpgVitality').textContent = stats.vitality ?? 10;
+ document.getElementById('rpgStrength').textContent = stats.strength ?? 5;
+ document.getElementById('rpgDefense').textContent = stats.defense ?? 5;
+ document.getElementById('rpgMagic').textContent = stats.magic ?? 5;
+ document.getElementById('rpgLuck').textContent = stats.luck ?? 5;
+}
+
 
 function renderArtifacts(){
  const grid=document.getElementById('artifactGrid');
