@@ -636,7 +636,124 @@
       <h2 id="vaultProfileCategoryTitle"></h2>
     </div>
 
-    <div id="vaultProfileCategoryContent"></div>
+
+<div id="vaultProfileCategoryContent">
+
+  <section data-profile-panel="rpg" hidden>
+
+    <!-- PERSONNAGE ET STATISTIQUES -->
+    <div style="
+      display:grid;
+      grid-template-columns:minmax(120px, .8fr) minmax(160px, 1.2fr);
+      gap:15px;
+      align-items:stretch;
+    ">
+
+      <!-- AVATAR -->
+      <div class="panel" style="
+        padding:15px;
+        text-align:center;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        min-height:240px;
+        background:linear-gradient(160deg,rgba(128,101,201,.18),rgba(20,17,32,.8));
+      ">
+        <div id="rpgAvatarPreview" style="
+          font-size:90px;
+          line-height:1.5;
+          filter:drop-shadow(0 0 15px rgba(155,128,232,.4));
+        ">🗝️</div>
+
+        <h3 id="rpgCharacterName">Archiviste</h3>
+        <span class="muted">Niveau 01</span>
+
+        <p class="tiny muted">PERSONNAGE VAULT</p>
+      </div>
+
+      <!-- STATISTIQUES -->
+      <div class="panel" style="padding:15px;">
+        <h3 style="margin-top:0;">⚔️ Caractéristiques</h3>
+
+        <div style="display:grid;gap:15px;">
+
+          <div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>❤️ Vitalité</span>
+              <strong id="rpgVitality">10</strong>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>⚔️ Force</span>
+              <strong id="rpgStrength">5</strong>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>🛡️ Défense</span>
+              <strong id="rpgDefense">5</strong>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>✨ Magie</span>
+              <strong id="rpgMagic">5</strong>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>🍀 Chance</span>
+              <strong id="rpgLuck">5</strong>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ÉQUIPEMENT -->
+    <div class="panel" style="padding:15px;margin-top:15px;">
+
+      <h3 style="margin-top:0;">🛡️ Équipement</h3>
+
+      <p class="tiny muted">
+        Personnalise ton Archiviste avec les objets de ta collection.
+      </p>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+      ">
+
+        <div class="panel">👑 Tête <strong>—</strong></div>
+        <div class="panel">🎭 Visage <strong>—</strong></div>
+        <div class="panel">🧥 Torse <strong>—</strong></div>
+        <div class="panel">🧤 Mains <strong>—</strong></div>
+        <div class="panel">👖 Jambes <strong>—</strong></div>
+        <div class="panel">👢 Pieds <strong>—</strong></div>
+        <div class="panel">⚔️ Arme <strong>—</strong></div>
+        <div class="panel">🛡️ Main secondaire <strong>—</strong></div>
+        <div class="panel">🎒 Dos <strong>—</strong></div>
+        <div class="panel">💍 Accessoire <strong>—</strong></div>
+
+      </div>
+    </div>
+
+    <p class="tiny muted centered" style="margin-top:15px;">
+      TON HÉRITAGE · TON ÉQUIPEMENT · TA PUISSANCE
+    </p>
+
+  </section>
+
+</div>
 
   </div>
 
