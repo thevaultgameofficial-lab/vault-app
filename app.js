@@ -278,6 +278,7 @@ let language=state.language||'fr';
 let selectedAnswer=null;
 let toastTimer;
 
+
 function freshState(){
  return {
   xp:0,
@@ -285,9 +286,79 @@ function freshState(){
   unlocked:['coin'],
   language:'fr',
   profileName:'Archiviste',
-  avatar:'🗝️'
+  avatar:'🗝️',
+
+  rpg:{
+   equipment:{
+    head:null,
+    face:null,
+    torso:null,
+    hands:null,
+    legs:null,
+    feet:null,
+    mainHand:null,
+    offHand:null,
+    back:null,
+    accessory:null
+   },
+
+   appearance:{
+    skin:'default',
+    hair:'default',
+    eyes:'default'
+   },
+
+   baseStats:{
+    vitality:10,
+    strength:5,
+    defense:5,
+    magic:5,
+    luck:5
+   }
+  }
  };
-}function loadState(){try{return {...freshState(),...JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}}catch{return freshState()}}
+}
+
+function loadState(){
+ try{
+  const savedData=JSON.parse(
+   localStorage.getItem(STORAGE_KEY)||'{}'
+  );
+
+  const saved=savedData && typeof savedData==='object'
+   ? savedData
+   : {};
+
+  const defaults=freshState();
+
+  return {
+   ...defaults,
+   ...saved,
+
+   rpg:{
+    ...defaults.rpg,
+    ...(saved.rpg||{}),
+
+    equipment:{
+     ...defaults.rpg.equipment,
+     ...(saved.rpg?.equipment||{})
+    },
+
+    appearance:{
+     ...defaults.rpg.appearance,
+     ...(saved.rpg?.appearance||{})
+    },
+
+    baseStats:{
+     ...defaults.rpg.baseStats,
+     ...(saved.rpg?.baseStats||{})
+    }
+   }
+  };
+ }catch{
+  return freshState();
+ }
+}
 function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
 function t(key){return I18N[language][key]??key}
 function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
